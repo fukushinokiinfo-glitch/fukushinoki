@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>履歴書をつくる｜福祉の樹</title>
+<meta name="description" content="スマホで履歴書を作って、そのまま印刷・PDF保存できます。生年月日から学歴の年月を自動計算。資格は正式名称から選べます。入力内容は送信・保存されません。">
+<link rel="canonical" href="https://fukushi-no-ki.com/rirekisho.html">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{ --paper:#F5F2EA; --card:#FFFFFF; --ink:#25291F; --moss:#3F5D3A; --moss-deep:#2C4227; --clay:#B4703B; --line:#DAD4C3; --muted:#6E665A; }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Hiragino Sans','Noto Sans JP',sans-serif; font-size:15px; line-height:1.7;}
+  .wrap{max-width:720px; margin:0 auto; padding:16px 16px 120px;}
+  a{color:var(--moss);}
+  h1{font-size:22px; margin:12px 0 4px;}
+  .lead{font-size:13.5px; color:var(--muted); margin:0 0 12px;}
+  .safe{background:#EEF3EC; border:1px solid #CBD9C6; border-radius:10px; padding:10px 12px; font-size:13px; margin-bottom:14px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px;}
+  .card h2{font-size:15px; margin:0 0 10px; color:var(--moss-deep);}
+  label.f{display:block; font-size:12.5px; color:var(--muted); margin:10px 0 4px;}
+  input[type=text], input[type=date], input[type=tel], input[type=email], input[type=month], input[type=number], select, textarea{width:100%; padding:10px 11px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font:inherit; font-size:16px; color:var(--ink);}
+  textarea{min-height:110px; resize:vertical;}
+  input, select, textarea{min-width:0; max-width:100%; box-sizing:border-box;}
+  input[type=date], input[type=month]{-webkit-appearance:none; appearance:none; display:block; min-height:44px; text-align:left; line-height:1.4;}
+  input[type=date]::-webkit-date-and-time-value, input[type=month]::-webkit-date-and-time-value{text-align:left;}
+  .row2 > *, .row3 > *{min-width:0;}
+  .row2, .row3{align-items:end;}
+  ::placeholder{font-size:14px;}
+  .list .it{overflow:hidden;}
+  .list .it > input[type=text]{padding-right:34px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .row3{display:grid; grid-template-columns:1fr 84px 56px; gap:6px;}
+  .row3 input[type=number]{padding-left:8px; padding-right:4px; text-align:center;}
+  #eduList .it{padding-top:30px;}
+  .seg{display:inline-flex; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:3px;}
+  .seg button{border:0; background:transparent; padding:6px 14px; border-radius:999px; font:inherit; font-size:13px; color:var(--muted); cursor:pointer;}
+  .seg button.on{background:var(--moss); color:#fff;}
+  .btn{display:inline-block; border:0; border-radius:999px; padding:10px 16px; background:var(--moss); color:#fff; font:inherit; font-weight:700; font-size:14px; cursor:pointer;}
+  .btn.sub{background:var(--paper); color:var(--ink); border:1px solid var(--line); font-weight:400;}
+  .btn.small{padding:6px 12px; font-size:13px;}
+  .list .it{border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:8px; background:var(--paper); position:relative;}
+  .list .it .del{position:absolute; right:8px; top:6px; border:0; background:transparent; color:var(--muted); font-size:18px; cursor:pointer;}
+  .note{font-size:12px; color:var(--muted); margin-top:6px;}
+  .qsearch{position:relative;}
+  .qres{border:1px solid var(--line); border-radius:8px; background:var(--card); max-height:260px; overflow-y:auto; margin-top:4px;}
+  .qres button{display:block; width:100%; text-align:left; border:0; border-bottom:1px solid var(--line); background:transparent; padding:9px 10px; font:inherit; font-size:14px; color:var(--ink); cursor:pointer;}
+  .qres button small{color:var(--muted); margin-left:6px;}
+  .qcats{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 2px;}
+  .qcats button{border:1px solid var(--line); background:var(--paper); border-radius:999px; padding:4px 10px; font:inherit; font-size:12.5px; cursor:pointer; color:var(--ink);}
+  .qcats button.on{background:var(--moss); color:#fff; border-color:var(--moss);}
+  .photo-box{display:flex; gap:12px; align-items:center;}
+  .photo-prev{width:90px; height:120px; border:1px dashed var(--line); border-radius:6px; background:#fafafa center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); text-align:center;}
+  .bar{position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); display:flex; gap:8px; justify-content:center; z-index:10;}
+  .bar .btn{flex:1; max-width:340px; text-align:center;}
+  .tpl{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;}
+  /* ===== 印刷用（A4・2枚） ===== */
+  #sheet{display:none;}
+  .rs{width:186mm; color:#000; font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif; font-size:10pt; line-height:1.4;}
+  .rs-page{position:relative; page-break-after:always; break-after:page;}
+  .rs table, .rs tr{page-break-inside:avoid; break-inside:avoid;}
+  .rs-page:last-child{page-break-after:auto; break-after:auto;}
+  .rs-top{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:2mm;}
+  .rs-title{font-size:20pt; letter-spacing:.6em; font-weight:700;}
+  .rs-date{font-size:9.5pt;}
+  .rs table{width:100%; border-collapse:collapse;}
+  .rs td, .rs th{border:0.8pt solid #000; padding:1.2mm 2mm; vertical-align:top; font-weight:400;}
+  .rs .k{font-size:8pt; display:block;}
+  .rs .big{font-size:15pt; letter-spacing:.1em;}
+  .rs .head-wrap{display:flex; gap:3mm;}
+  .rs .head-wrap table{flex:1;}
+  .rs .photo{width:30mm; height:40mm; border:0.8pt dashed #000; flex:none; display:flex; align-items:center; justify-content:center; font-size:7.5pt; text-align:center; overflow:hidden;}
+  .rs .photo img{width:100%; height:100%; object-fit:cover;}
+  .rs .hist th{text-align:center; font-size:9pt; padding:1mm;}
+  .rs .hist td{height:7.4mm; padding:0.8mm 2mm; vertical-align:middle;}
+  .rs .hist .y{width:16mm; text-align:center;} .rs .hist .m{width:9mm; text-align:center;}
+  .rs .hist .c{text-align:center;} .rs .hist .r{text-align:right;}
+  .rs .box td{height:auto;}
+  .rs .free{min-height:40mm; white-space:pre-wrap;}
+  @media print{
+    @page{ size:A4; margin:12mm; }
+    body{ background:#fff; }
+    .wrap, .bar{ display:none !important; }
+    #sheet{ display:block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/">← 福祉の樹のトップへ</a>
+  <h1>履歴書をつくる</h1>
+  <p class="lead">スマホで入力して、そのまま印刷やPDF保存ができます。生年月日を入れると、学校の入学・卒業の年月を自動で計算します。</p>
+  <div class="safe"><b>入力した内容は、どこにも送信されません。</b>このスマホの中だけで履歴書を作ります（郵便番号から住所を調べる時だけ、郵便番号7けたを住所検索サービスに送ります）。「下書きを保存」を押した時だけ、このスマホの中に保存されます（共有のスマホやパソコンでは保存しないでください）。</div>
+
+  <div class="card">
+    <h2>基本の情報</h2>
+    <div class="row2">
+      <div><label class="f">氏名</label><input type="text" id="name" placeholder="山田 花子"></div>
+      <div><label class="f">ふりがな</label><input type="text" id="kana" placeholder="やまだ はなこ"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">生年月日</label><input type="date" id="birth"></div>
+      <div><label class="f">作成日</label><input type="date" id="made"></div>
+    </div>
+    <p class="note" id="ageNote"></p>
+    <label class="f">性別（書きたい場合だけ）</label><input type="text" id="sex" placeholder="空欄でも大丈夫です">
+    <div class="row2">
+      <div><label class="f">郵便番号</label><input type="text" id="zip" placeholder="524-0021" inputmode="numeric" maxlength="8"></div>
+      <div><label class="f">電話</label><input type="tel" id="tel" placeholder="090-0000-0000"></div>
+    </div>
+    <label class="f">メール</label><input type="email" id="mail" placeholder="例：yamada@example.com">
+    <label class="f">住所</label><input type="text" id="addr" placeholder="滋賀県守山市〇〇町1-2-3"><p class="note" id="zipNote">郵便番号を7けた入れると、住所が自動で入ります。番地や建物名は、続けて書き足してください。</p>
+    <label class="f">住所のふりがな</label><input type="text" id="addrKana" placeholder="しがけん もりやまし 〇〇ちょう">
+    <label class="f">写真（縦4cm×横3cmで印刷されます）</label>
+    <div class="photo-box"><div class="photo-prev" id="photoPrev">写真なし</div>
+      <div><input type="file" id="photo" accept="image/*" style="display:none"><button class="btn sub small" id="photoBtn" type="button">写真を選ぶ</button> <button class="btn sub small" id="photoDel" type="button">外す</button><p class="note">写真は印刷に使うだけで、送信されません。</p></div></div>
+  </div>
+
+  <div class="card">
+    <h2>学歴（自動で計算できます）</h2>
+    <label class="f">年月の書き方（学歴・職歴・資格に使われます）</label>
+    <div class="seg" id="eraSeg"><button type="button" data-v="wa" class="on">和暦（令和など）</button><button type="button" data-v="sei">西暦</button></div>
+    <div class="row2">
+      <div><label class="f">最後に卒業した学校</label>
+        <select id="eduLast"><option value="chu">中学校</option><option value="kou" selected>高等学校</option><option value="sen">専門学校（2年）</option><option value="sen3">専門学校（3年）</option><option value="tan">短期大学</option><option value="dai">大学</option><option value="in">大学院（修士）</option></select></div>
+      <div></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">浪人した年数</label><select id="eduRonin"><option value="0">なし</option><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option></select></div>
+      <div><label class="f">留年した年数</label><select id="eduGap"><option value="0">なし</option><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option></select></div>
+    </div>
+    <p class="note">浪人は、高校を出てから次の学校に入るまでの年数です（高校が最後なら、高校に入るまで）。留年は、最後の学校で卒業が遅れた年数です。</p>
+    <div id="schoolNames"></div>
+    <label class="f"><input type="checkbox" id="eduDrop"> 最後の学校は中退した</label>
+    <button class="btn small" id="eduCalc" type="button">学歴の年月を計算する</button>
+    <p class="note">日本の学年（4月から翌年3月）と早生まれに合わせて計算します。転校などで違う場合は、下の欄で直せます。</p>
+    <div class="list" id="eduList"></div>
+    <button class="btn sub small" id="eduAdd" type="button">＋ 学歴の行を足す</button>
+  </div>
+
+  <div class="card">
+    <h2>職歴</h2>
+    <div class="list" id="jobList"></div>
+    <button class="btn sub small" id="jobAdd" type="button">＋ 職歴を足す</button>
+    <p class="note">「入社」「退社」は自動で書きます。今も働いている場合は、退社の年月を空けてください（「現在に至る」と書きます）。</p>
+  </div>
+
+  <div class="card">
+    <h2>免許・資格</h2>
+    <div class="qsearch">
+      <label class="f">資格を探す（正式名称で入ります）</label>
+      <input type="text" id="qInput" placeholder="例：介護、運転、簿記、英検">
+      <div class="qcats" id="qCats"></div>
+      <div class="qres" id="qRes"></div>
+    </div>
+    <button class="btn sub small" id="qFree" type="button" style="margin-top:8px">＋ 一覧にない資格を自分で書く</button>
+    <div class="list" id="qList" style="margin-top:10px"></div>
+    <p class="note">運転免許は「〇〇運転免許 取得」、研修は「修了」、検定は「合格」と、自動で書き分けます。</p>
+  </div>
+
+  <div class="card">
+    <h2>志望の動機・自己PR</h2>
+    <textarea id="motive" placeholder="この仕事を選んだ理由、これまでの経験で生かせること、得意なことなど"></textarea>
+    <div class="tpl" id="tpl"></div>
+    <label class="f">本人希望記入欄</label>
+    <textarea id="wish" style="min-height:70px" placeholder="特に給料・職種・勤務時間・勤務地などの希望があれば。なければ「貴社の規定に従います。」"></textarea>
+    <button class="btn sub small" id="wishDef" type="button">「貴社の規定に従います。」を入れる</button>
+  </div>
+
+  <div class="card">
+    <h2>保存</h2>
+    <button class="btn sub small" id="saveDraft" type="button">下書きをこのスマホに保存</button>
+    <button class="btn sub small" id="clearDraft" type="button">保存した下書きを消す</button>
+    <p class="note" id="saveNote"></p>
+  </div>
+</div>
+<div class="bar"><button class="btn" id="printBtn" type="button">印刷・PDFで保存</button></div>
+<div id="sheet"></div>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ERA = 'wa', PHOTO = '';
+let EDU = [], JOBS = [], QUALS = [];
+
+// ---------- 和暦 ----------
+// 元号の切り替わり：令和 2019/5/1、平成 1989/1/8、昭和 1926/12/25、大正 1912/7/30
+// 日がわからない年月だけの時は、その月の1日で判断する（学歴・職歴は4月・3月なので影響なし）
+function eraYM(y, m, d){
+  y=+y; m=+m; d=+d||1; if(!y) return {y:'', m:m||''};
+  if(ERA==='sei') return {y:String(y), m:m||''};
+  const v = y*10000 + (m||1)*100 + d;
+  let name, n;
+  if(v >= 20190501){ name='令和'; n=y-2018; }
+  else if(v >= 19890108){ name='平成'; n=y-1988; }
+  else if(v >= 19261225){ name='昭和'; n=y-1925; }
+  else if(v >= 19120730){ name='大正'; n=y-1911; }
+  else { name='明治'; n=y-1867; }
+  return {y: name + (n===1 ? '元' : n), m: m||''};
+}
+function eraFull(y,m,d){ const e = eraYM(y,m,d); return e.y + '年' + (m? m+'月' : '') + (d? d+'日' : ''); }
+
+// ---------- 年齢と学年 ----------
+function parseDate(s){ const m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? {y:+m[1], m:+m[2], d:+m[3]} : null; }
+function ageAt(b, t){ let a = t.y - b.y; if(t.m < b.m || (t.m===b.m && t.d < b.d)) a--; return a; }
+function elemStartYear(b){ // 小学校に入学する年（4月）。1/1〜4/1生まれは早生まれ
+  const early = (b.m < 4) || (b.m===4 && b.d===1);
+  return b.y + (early ? 6 : 7);
+}
+const EDU_STEPS = { chu:[], kou:['kou'], sen:['kou','sen'], sen3:['kou','sen3'], tan:['kou','tan'], dai:['kou','dai'], in:['kou','dai','in'] };
+const EDU_INFO = { kou:{label:'高等学校', y:3, ph:'滋賀県立〇〇高等学校'}, sen:{label:'専門学校', y:2, ph:'〇〇専門学校 介護福祉学科'}, sen3:{label:'専門学校', y:3, ph:'〇〇専門学校 〇〇学科'}, tan:{label:'短期大学', y:2, ph:'〇〇短期大学 〇〇学科'}, dai:{label:'大学', y:4, ph:'〇〇大学 〇〇学部 〇〇学科'}, in:{label:'大学院', y:2, ph:'〇〇大学大学院 〇〇研究科 修士課程'} };
+function renderSchoolNames(){
+  const steps = EDU_STEPS[$('eduLast').value];
+  const keep = {}; document.querySelectorAll('#schoolNames input').forEach(i=>keep[i.dataset.k]=i.value);
+  $('schoolNames').innerHTML = '<label class="f">中学校の名前</label><input type="text" data-k="chu" value="'+esc(keep.chu||'')+'" placeholder="守山市立〇〇中学校">' +
+    steps.map(k=>'<label class="f">'+EDU_INFO[k].label+'の名前</label><input type="text" data-k="'+k+'" value="'+esc(keep[k]||'')+'" placeholder="'+EDU_INFO[k].ph+'">').join('');
+}
+function calcEdu(){
+  const b = parseDate($('birth').value); if(!b){ alertBox('先に生年月日を入れてください。'); return; }
+  const names = {}; document.querySelectorAll('#schoolNames input').forEach(i=>names[i.dataset.k]=i.value.trim());
+  const steps = EDU_STEPS[$('eduLast').value], gap = +$('eduGap').value, ronin = +$('eduRonin').value, drop = $('eduDrop').checked;
+  let y = elemStartYear(b) + 9; // 中学卒業の年（3月）
+  const rows = [{y, m:3, t:(names.chu||'〇〇中学校')+' 卒業'}];
+  steps.forEach((k, i)=>{
+    const info = EDU_INFO[k], last = i===steps.length-1;
+    if(i===Math.min(1, steps.length-1)) y += ronin; // 浪人：高校の次の学校（高校が最後なら高校）の入学を遅らせる
+    rows.push({y, m:4, t:(names[k]||'〇〇'+info.label)+' 入学'});
+    y = y + info.y + (last ? gap : 0);
+    rows.push({y, m:3, t:(names[k]||'〇〇'+info.label)+(last && drop ? ' 中途退学' : ' 卒業')});
+  });
+  EDU = rows; renderEdu();
+}
+function renderEdu(){
+  $('eduList').innerHTML = EDU.map((r,i)=>'<div class="it"><button class="del" data-i="'+i+'" type="button">×</button><div class="row3"><input type="text" data-i="'+i+'" data-k="t" value="'+esc(r.t)+'"><input type="number" data-i="'+i+'" data-k="y" value="'+esc(r.y)+'" placeholder="年（西暦で入力）"><input type="number" data-i="'+i+'" data-k="m" value="'+esc(r.m)+'" placeholder="月" min="1" max="12"></div><p class="note ym-show">'+ymShow(r)+'</p></div>').join('');
+}
+function ymShow(r){ if(!r.y) return ''; const e = eraYM(r.y, r.m); return '履歴書では「'+e.y+'年'+(e.m? e.m+'月':'')+'」と書かれます'; }
+$('eduList').addEventListener('input', e=>{ const i=e.target.dataset.i, k=e.target.dataset.k; if(i!=null && k){ EDU[+i][k] = k==='t' ? e.target.value : +e.target.value; const n = e.target.closest('.it').querySelector('.ym-show'); if(n) n.textContent = ymShow(EDU[+i]); } });
+$('eduList').addEventListener('click', e=>{ if(e.target.classList.contains('del')){ EDU.splice(+e.target.dataset.i,1); renderEdu(); } });
+$('eduAdd').addEventListener('click', ()=>{ EDU.push({y:'', m:'', t:''}); renderEdu(); });
+$('eduCalc').addEventListener('click', calcEdu);
+$('eduLast').addEventListener('change', renderSchoolNames);
+
+// ---------- 職歴 ----------
+function renderJobs(){
+  $('jobList').innerHTML = JOBS.map((r,i)=>'<div class="it"><button class="del" data-i="'+i+'" type="button">×</button>'+
+    '<label class="f">会社・事業所の名前</label><input type="text" data-i="'+i+'" data-k="co" value="'+esc(r.co)+'" placeholder="株式会社〇〇 〇〇事業所">'+
+    '<div class="row2"><div><label class="f">入社した年月</label><input type="month" data-i="'+i+'" data-k="in" value="'+esc(r.in)+'"></div><div><label class="f">退社した年月</label><input type="month" data-i="'+i+'" data-k="out" value="'+esc(r.out)+'"></div></div><p class="note" style="margin-top:2px">今も働いている場合は、退社した年月を空けてください。<span class="job-show">'+jobShow(r)+'</span></p>'+
+    '<label class="f">仕事の内容・雇用形態</label><input type="text" data-i="'+i+'" data-k="note" value="'+esc(r.note)+'" placeholder="パートとして訪問介護に従事">'+
+    '<label class="f">退社の理由</label><input type="text" data-i="'+i+'" data-k="why" value="'+esc(r.why)+'" placeholder="一身上の都合により退社"></div>').join('');
+}
+function jobShow(r){ const f=v=>{ const p=String(v||'').split('-'); if(!p[0]) return ''; const e=eraYM(+p[0], +p[1]); return e.y+'年'+(e.m? e.m+'月':''); }; const a=f(r.in), o=f(r.out); return (a||o) ? '<br>履歴書では「'+(a||'')+(o? '〜'+o : (a? '〜':''))+'」と書かれます' : ''; }
+$('jobList').addEventListener('input', e=>{ const i=e.target.dataset.i, k=e.target.dataset.k; if(i!=null && k){ JOBS[+i][k] = e.target.value; const n=e.target.closest('.it').querySelector('.job-show'); if(n) n.innerHTML = jobShow(JOBS[+i]); } });
+$('jobList').addEventListener('click', e=>{ if(e.target.classList.contains('del')){ JOBS.splice(+e.target.dataset.i,1); renderJobs(); } });
+$('jobAdd').addEventListener('click', ()=>{ JOBS.push({co:'', in:'', out:'', note:'', why:'一身上の都合により退社'}); renderJobs(); });
+
+// ---------- 資格（正式名称） ----------
+const Q = [
+ // [カテゴリ, 正式名称, 書き方(取得/修了/合格/登録), よみ・別名]
+ ['介護・福祉','介護福祉士','登録','かいごふくしし 介福'], ['介護・福祉','介護職員初任者研修','修了','しょにんしゃ ヘルパー2級 初任者'], ['介護・福祉','介護福祉士実務者研修','修了','じつむしゃ ヘルパー1級 実務者'],
+ ['介護・福祉','生活援助従事者研修','修了','せいかつえんじょ'], ['介護・福祉','訪問介護員養成研修2級課程','修了','ホームヘルパー2級 ヘルパー2級'], ['介護・福祉','介護職員基礎研修','修了','きそけんしゅう'],
+ ['介護・福祉','介護支援専門員','登録','ケアマネジャー ケアマネ'], ['介護・福祉','主任介護支援専門員研修','修了','主任ケアマネ'], ['介護・福祉','社会福祉士','登録','しゃふくし'], ['介護・福祉','精神保健福祉士','登録','PSW せいしん'],
+ ['介護・福祉','社会福祉主事任用資格','取得','しゅじ'], ['介護・福祉','児童指導員任用資格','取得','じどうしどういん 放デイ'], ['介護・福祉','保育士','登録','ほいくし'], ['介護・福祉','認知症介護基礎研修','修了','にんちしょう'],
+ ['介護・福祉','認知症介護実践者研修','修了','にんちしょう'], ['介護・福祉','認知症介護実践リーダー研修','修了','にんちしょう'], ['介護・福祉','喀痰吸引等研修（第1号研修）','修了','かくたん たん吸引'], ['介護・福祉','喀痰吸引等研修（第2号研修）','修了','かくたん たん吸引'], ['介護・福祉','喀痰吸引等研修（第3号研修）','修了','かくたん たん吸引'],
+ ['介護・福祉','同行援護従業者養成研修（一般課程）','修了','どうこう ガイドヘルパー 視覚'], ['介護・福祉','同行援護従業者養成研修（応用課程）','修了','どうこう'], ['介護・福祉','行動援護従業者養成研修','修了','こうどうえんご'],
+ ['介護・福祉','強度行動障害支援者養成研修（基礎研修）','修了','きょうどこうどう 強行'], ['介護・福祉','強度行動障害支援者養成研修（実践研修）','修了','きょうどこうどう 強行'], ['介護・福祉','重度訪問介護従業者養成研修（基礎課程）','修了','じゅうどほうもん 重訪'],
+ ['介護・福祉','重度訪問介護従業者養成研修（統合課程）','修了','じゅうどほうもん 重訪'], ['介護・福祉','全身性障害者移動介護従業者養成研修','修了','いどうしえん ガイドヘルパー'], ['介護・福祉','福祉用具専門相談員指定講習','修了','ふくしようぐ'],
+ ['介護・福祉','福祉住環境コーディネーター検定試験2級','合格','ふくしじゅうかんきょう'], ['介護・福祉','福祉住環境コーディネーター検定試験3級','合格','ふくしじゅうかんきょう'], ['介護・福祉','認知症ケア専門士','取得','にんちしょうけあ'], ['介護・福祉','レクリエーション介護士2級','取得','レク'],
+ ['医療','看護師','登録','かんごし ナース'], ['医療','准看護師','登録','じゅんかんごし 准看'], ['医療','保健師','登録','ほけんし'], ['医療','理学療法士','登録','PT りがく'], ['医療','作業療法士','登録','OT さぎょう'], ['医療','言語聴覚士','登録','ST げんご'],
+ ['医療','管理栄養士','登録','かんりえいよう'], ['医療','栄養士','登録','えいようし'], ['医療','歯科衛生士','登録','しか'], ['医療','柔道整復師','登録','せっこつ'], ['医療','あん摩マッサージ指圧師','登録','あんま マッサージ'], ['医療','はり師','登録','はり 鍼'], ['医療','きゅう師','登録','きゅう 灸'],
+ ['医療','公認心理師','登録','しんりし'], ['医療','臨床心理士','取得','りんしょうしんり'], ['医療','登録販売者','合格','とうろくはんばい 薬'], ['医療','医療事務技能審査試験（メディカル クラーク）','合格','いりょうじむ'],
+ ['運転','普通自動車第一種運転免許','取得','ふつう 運転免許 車 普通免許'], ['運転','普通自動車第一種運転免許（AT限定）','取得','ふつう AT 運転免許 オートマ'], ['運転','準中型自動車第一種運転免許','取得','じゅんちゅうがた'], ['運転','中型自動車第一種運転免許','取得','ちゅうがた'],
+ ['運転','大型自動車第一種運転免許','取得','おおがた'], ['運転','普通自動車第二種運転免許','取得','二種 タクシー 送迎'], ['運転','中型自動車第二種運転免許','取得','二種'], ['運転','大型自動車第二種運転免許','取得','二種 バス'],
+ ['運転','普通自動二輪車免許','取得','バイク にりん'], ['運転','大型自動二輪車免許','取得','バイク'], ['運転','原動機付自転車免許','取得','原付 げんつき'], ['運転','大型特殊自動車第一種運転免許','取得','おおがたとくしゅ'], ['運転','フォークリフト運転技能講習','修了','フォークリフト'],
+ ['事務・パソコン','日本商工会議所簿記検定試験2級','合格','簿記 ぼき 日商'], ['事務・パソコン','日本商工会議所簿記検定試験3級','合格','簿記 ぼき 日商'], ['事務・パソコン','2級ファイナンシャル・プランニング技能士','取得','FP'], ['事務・パソコン','3級ファイナンシャル・プランニング技能士','取得','FP'],
+ ['事務・パソコン','ITパスポート試験','合格','アイティーパスポート'], ['事務・パソコン','基本情報技術者試験','合格','きほんじょうほう'], ['事務・パソコン','Microsoft Office Specialist Word','合格','MOS ワード'], ['事務・パソコン','Microsoft Office Specialist Excel','合格','MOS エクセル'],
+ ['事務・パソコン','秘書技能検定2級','合格','ひしょ 秘書検定'], ['事務・パソコン','秘書技能検定3級','合格','ひしょ 秘書検定'], ['事務・パソコン','日本漢字能力検定2級','合格','漢検 かんけん'], ['事務・パソコン','日本漢字能力検定準2級','合格','漢検 かんけん'], ['事務・パソコン','日本漢字能力検定3級','合格','漢検 かんけん'],
+ ['語学','実用英語技能検定2級','合格','英検 えいけん'], ['語学','実用英語技能検定準2級','合格','英検 えいけん'], ['語学','実用英語技能検定3級','合格','英検 えいけん'], ['語学','TOEIC Listening & Reading Test（　点）','取得','トーイック'], ['語学','日本語能力試験 N1','合格','JLPT にほんご'], ['語学','日本語能力試験 N2','合格','JLPT にほんご'], ['語学','日本語能力試験 N3','合格','JLPT にほんご'],
+ ['その他','普通救命講習','修了','救命 AED'], ['その他','上級救命講習','修了','救命 AED'], ['その他','食品衛生責任者','取得','しょくひんえいせい'], ['その他','調理師','登録','ちょうりし'], ['その他','甲種防火管理者','取得','ぼうか'], ['その他','危険物取扱者乙種第4類','合格','乙4 きけんぶつ'], ['その他','宅地建物取引士','登録','宅建 たっけん']
+];
+const CATS = ['すべて','介護・福祉','医療','運転','事務・パソコン','語学','その他'];
+let QCAT = 'すべて';
+function qLine(name, kind){ return name + '　' + kind; }
+function renderQRes(){
+  const s = $('qInput').value.trim();
+  const hits = Q.filter(q=> (QCAT==='すべて' || q[0]===QCAT) && (!s || (q[1]+' '+q[3]).toLowerCase().includes(s.toLowerCase())));
+  $('qRes').innerHTML = (s||QCAT!=='すべて') ? (hits.length ? hits.slice(0,40).map((q)=>'<button type="button" data-n="'+esc(q[1])+'" data-k="'+q[2]+'">'+esc(q[1])+'<small>'+q[2]+'</small></button>').join('') : '<div class="note" style="padding:8px">見つかりませんでした。「一覧にない資格を自分で書く」から入れてください。</div>') : '';
+}
+$('qCats').innerHTML = CATS.map(c=>'<button type="button" data-c="'+c+'"'+(c===QCAT?' class="on"':'')+'>'+c+'</button>').join('');
+$('qCats').addEventListener('click', e=>{ const b=e.target.closest('[data-c]'); if(!b) return; QCAT=b.dataset.c; $('qCats').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); renderQRes(); });
+$('qInput').addEventListener('input', renderQRes);
+$('qRes').addEventListener('click', e=>{ const b=e.target.closest('[data-n]'); if(!b) return; QUALS.push({n:b.dataset.n, k:b.dataset.k, ym:''}); renderQuals(); $('qInput').value=''; renderQRes(); });
+$('qFree').addEventListener('click', ()=>{ QUALS.push({n:'', k:'取得', ym:'', free:true}); renderQuals(); });
+function renderQuals(){
+  $('qList').innerHTML = QUALS.map((q,i)=>'<div class="it"><button class="del" data-i="'+i+'" type="button">×</button>'+
+    (q.free ? '<input type="text" data-i="'+i+'" data-k="n" value="'+esc(q.n)+'" placeholder="資格の正式名称">' : '<b>'+esc(q.n)+'</b>')+
+    '<div class="row2" style="margin-top:6px"><div><label class="f">取った年月</label><input type="month" data-i="'+i+'" data-k="ym" value="'+esc(q.ym)+'"></div>'+
+    '<div><label class="f">書き方</label><select data-i="'+i+'" data-k="k">'+['取得','修了','合格','登録'].map(x=>'<option'+(x===q.k?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div></div>').join('');
+}
+$('qList').addEventListener('input', e=>{ const i=e.target.dataset.i, k=e.target.dataset.k; if(i!=null && k) QUALS[+i][k] = e.target.value; });
+$('qList').addEventListener('change', e=>{ const i=e.target.dataset.i, k=e.target.dataset.k; if(i!=null && k) QUALS[+i][k] = e.target.value; });
+$('qList').addEventListener('click', e=>{ if(e.target.classList.contains('del')){ QUALS.splice(+e.target.dataset.i,1); renderQuals(); } });
+
+// ---------- 志望動機のひな形 ----------
+const params = new URLSearchParams(location.search);
+const ORG = (params.get('org')||'').slice(0,60), JOBT = (params.get('title')||'').slice(0,60);
+const TPL = [
+  ['未経験の方','家族の介護をきっかけに、困っている方の暮らしを支える仕事がしたいと思うようになりました。'+(ORG?ORG+'さまの':'')+'研修のある環境で一つずつ覚え、ご利用者に安心していただける職員になりたいと考え、応募いたしました。'],
+  ['経験のある方','これまで〇年、介護の仕事に携わってきました。ご利用者おひとりおひとりの思いに寄り添うことを大切にしてきました。'+(ORG?ORG+'さまで、':'')+'これまでの経験を生かして貢献したいと考え、応募いたしました。'],
+  ['ブランクのある方','子育てで〇年ほど現場を離れておりましたが、生活が落ち着いたため、再び福祉の仕事に携わりたいと考えました。'+(ORG?ORG+'さまの':'')+'勤務時間を相談できる点にひかれ、応募いたしました。']
+];
+$('tpl').innerHTML = TPL.map((t,i)=>'<button class="btn sub small" type="button" data-i="'+i+'">例文：'+t[0]+'</button>').join('');
+$('tpl').addEventListener('click', e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const t = TPL[+b.dataset.i][1]; $('motive').value = $('motive').value ? $('motive').value + '\n' + t : t; });
+$('wishDef').addEventListener('click', ()=>{ $('wish').value = '貴社の規定に従います。'; });
+
+
+// ---------- 郵便番号から住所 ----------
+function kataToHira(s){ return String(s||'').normalize('NFKC').replace(/[\u30a1-\u30f6]/g, c=>String.fromCharCode(c.charCodeAt(0)-0x60)); }
+let ZIP_LAST = '';
+function zipLookup(){
+  const z = $('zip').value.replace(/[^0-9０-９]/g,'').replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-65248));
+  if(z.length !== 7 || z === ZIP_LAST) return;
+  ZIP_LAST = z;
+  $('zip').value = z.slice(0,3)+'-'+z.slice(3);
+  const cb = '__zipcb' + Date.now();
+  const s = document.createElement('script');
+  const done = (ok, msg)=>{ $('zipNote').textContent = msg; try{ delete window[cb]; }catch(e){ window[cb]=undefined; } s.remove(); };
+  const timer = setTimeout(()=>done(false, '住所を調べられませんでした。電波の良い所で、もう一度お試しいただくか、住所を手で入力してください。'), 8000);
+  window[cb] = (data)=>{
+    clearTimeout(timer);
+    const r = data && data.results && data.results[0];
+    if(!r){ done(false, 'この郵便番号の住所が見つかりませんでした。郵便番号を確かめるか、住所を手で入力してください。'); return; }
+    const a = r.address1 + r.address2 + r.address3;
+    const k = kataToHira(r.kana1) + ' ' + kataToHira(r.kana2) + ' ' + kataToHira(r.kana3);
+    if(!$('addr').value || $('addr').value.indexOf(a) !== 0) $('addr').value = a;
+    if(!$('addrKana').value) $('addrKana').value = k.trim();
+    done(true, '住所を入れました。番地や建物名を続けて書き足してください。');
+    $('addr').focus();
+  };
+  s.src = 'https://zipcloud.ibsnet.co.jp/api/search?zipcode=' + z + '&callback=' + cb;
+  s.onerror = ()=>{ clearTimeout(timer); done(false, '住所を調べられませんでした。住所を手で入力してください。'); };
+  document.head.appendChild(s);
+}
+$('zip').addEventListener('input', zipLookup);
+$('zip').addEventListener('change', zipLookup);
+
+// ---------- 年齢の表示・和暦切替 ----------
+function updateAge(){
+  const b = parseDate($('birth').value), t = parseDate($('made').value);
+  $('ageNote').textContent = (b && t) ? eraFull(b.y,b.m,b.d)+'生まれ（満'+ageAt(b,t)+'歳）' : '';
+}
+['birth','made'].forEach(id=>$(id).addEventListener('change', updateAge));
+$('eraSeg').addEventListener('click', e=>{ const b=e.target.closest('[data-v]'); if(!b) return; ERA=b.dataset.v; $('eraSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); updateAge(); renderEdu(); renderJobs(); });
+
+// ---------- 写真 ----------
+$('photoBtn').addEventListener('click', ()=>$('photo').click());
+$('photo').addEventListener('change', e=>{
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  const img = new Image(); const url = URL.createObjectURL(f);
+  img.onload = ()=>{ const W=300, H=400, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+    const r = Math.max(W/img.width, H/img.height), w=img.width*r, h=img.height*r; g.fillStyle='#fff'; g.fillRect(0,0,W,H); g.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+    PHOTO = c.toDataURL('image/jpeg', 0.88); URL.revokeObjectURL(url); showPhoto(); };
+  img.src = url; e.target.value='';
+});
+$('photoDel').addEventListener('click', ()=>{ PHOTO=''; showPhoto(); });
+function showPhoto(){ $('photoPrev').style.backgroundImage = PHOTO ? 'url('+PHOTO+')' : ''; $('photoPrev').textContent = PHOTO ? '' : '写真なし'; }
+
+// ---------- 印刷用の履歴書 ----------
+function histRows(){
+  const rows = [];
+  rows.push({c:'学歴'}); EDU.filter(r=>r.t).forEach(r=>rows.push({y:r.y, m:r.m, t:r.t}));
+  rows.push({c:''}); rows.push({c:'職歴'});
+  if(!JOBS.filter(j=>j.co).length) rows.push({t:'なし'});
+  JOBS.filter(j=>j.co).slice().sort((a,b)=>(a.in||'9999').localeCompare(b.in||'9999')).forEach(j=>{
+    const i = j.in ? j.in.split('-') : ['',''], o = j.out ? j.out.split('-') : null;
+    rows.push({y:i[0], m:+i[1]||'', t:j.co+' 入社'});
+    if(j.note) rows.push({t:'　'+j.note});
+    if(o) rows.push({y:o[0], m:+o[1]||'', t:j.why || '一身上の都合により退社'});
+    else rows.push({t:'現在に至る'});
+  });
+  rows.push({r:'以上'});
+  return rows;
+}
+function rowHTML(r){
+  if(r.c!=null) return '<tr><td class="y"></td><td class="m"></td><td class="c">'+esc(r.c)+'</td></tr>';
+  if(r.r) return '<tr><td class="y"></td><td class="m"></td><td class="r">'+esc(r.r)+'</td></tr>';
+  const e = r.y ? eraYM(r.y, r.m) : {y:'', m:''};
+  return '<tr><td class="y">'+esc(e.y)+'</td><td class="m">'+esc(e.m)+'</td><td>'+esc(r.t)+'</td></tr>';
+}
+function buildSheet(){
+  const b = parseDate($('birth').value), t = parseDate($('made').value) || (()=>{ const d=new Date(); return {y:d.getFullYear(), m:d.getMonth()+1, d:d.getDate()}; })();
+  const rows = histRows();
+  const P1 = 16, total = Math.max(rows.length, P1);
+  const page1 = rows.slice(0, P1); while(page1.length < P1) page1.push({t:''});
+  const rest = rows.slice(P1);
+  const quals = QUALS.filter(q=>q.n).slice().sort((a,b)=>(a.ym||'9999').localeCompare(b.ym||'9999')).map(q=>{ const p = q.ym ? q.ym.split('-') : ['','']; return {y:p[0], m:+p[1]||'', t:q.n + '　' + q.k}; });
+  const qrows = quals.length ? quals : [{t:'特になし'}];
+  const QN = 8; while(qrows.length < QN) qrows.push({t:''});
+  const restRows = rest.slice(); while(restRows.length < 6) restRows.push({t:''});
+  const extra = Math.max(0, restRows.length - 6) * 7.6 + Math.max(0, qrows.length - 8) * 7.6;
+  const motiveH = Math.max(28, 62 - extra), wishH = Math.max(18, 30 - Math.max(0, extra - 34));
+  const age = b ? '（満 '+ageAt(b,t)+' 歳）' : '（満　　歳）';
+  const birthTxt = b ? eraFull(b.y,b.m,b.d)+'生' : '　　　年　　月　　日生';
+  const head = '<div class="rs-top"><div class="rs-title">履歴書</div><div class="rs-date">'+esc(eraFull(t.y,t.m,t.d))+' 現在</div></div>'+
+    '<div class="head-wrap"><table>'+
+      '<tr><td style="border-bottom:0.5pt dashed #000"><span class="k">ふりがな</span>'+esc($('kana').value)+'</td></tr>'+
+      '<tr><td><span class="k">氏　名</span><span class="big">'+esc($('name').value)+'</span></td></tr>'+
+      '<tr><td>'+esc(birthTxt)+'　'+age+($('sex').value ? '　<span class="k" style="display:inline">性別</span> '+esc($('sex').value) : '')+'</td></tr>'+
+    '</table><div class="photo">'+(PHOTO ? '<img src="'+PHOTO+'" alt="">' : '写真を貼る位置<br>縦 36〜40mm<br>横 24〜30mm')+'</div></div>'+
+    '<table style="margin-top:2mm">'+
+      '<tr><td style="border-bottom:0.5pt dashed #000"><span class="k">ふりがな</span>'+esc($('addrKana').value)+'</td><td style="width:42mm" rowspan="2"><span class="k">電話</span>'+esc($('tel').value)+'<br><span class="k">メール</span><span style="font-size:8.5pt">'+esc($('mail').value)+'</span></td></tr>'+
+      '<tr><td><span class="k">現住所　〒'+esc($('zip').value)+'</span>'+esc($('addr').value)+'</td></tr>'+
+    '</table>';
+  const histHead = '<tr><th class="y">年</th><th class="m">月</th><th>学歴・職歴</th></tr>';
+  const page1HTML = '<div class="rs-page">'+head+'<table class="hist" style="margin-top:2mm">'+histHead+page1.map(rowHTML).join('')+'</table></div>';
+  const page2HTML = '<div class="rs-page"><table class="hist">'+histHead+restRows.map(rowHTML).join('')+'</table>'+
+    '<table class="hist" style="margin-top:3mm"><tr><th class="y">年</th><th class="m">月</th><th>免許・資格</th></tr>'+qrows.map(rowHTML).join('')+'</table>'+
+    '<table class="box" style="margin-top:3mm"><tr><td><span class="k">志望の動機、特技、好きな学科、アピールポイントなど</span><div class="free" style="min-height:'+motiveH+'mm">'+esc($('motive').value)+'</div></td></tr></table>'+
+    '<table class="box" style="margin-top:3mm"><tr><td><span class="k">本人希望記入欄（特に給料・職種・勤務時間・勤務地・その他についての希望などがあれば記入）</span><div class="free" style="min-height:'+wishH+'mm">'+esc($('wish').value)+'</div></td></tr></table></div>';
+  $('sheet').innerHTML = '<div class="rs">'+page1HTML+page2HTML+'</div>';
+}
+function alertBox(msg){ const n = $('saveNote'); n.textContent = msg; n.scrollIntoView({block:'center'}); }
+$('printBtn').addEventListener('click', ()=>{ buildSheet(); try{ window.print(); }catch(e){} });
+
+// ---------- 下書き（このスマホの中だけ） ----------
+const KEY = 'fukushinoki_rirekisho_draft';
+const FIELDS = ['name','kana','birth','made','sex','zip','tel','mail','addr','addrKana','motive','wish','eduLast','eduGap','eduRonin'];
+function collect(){ const o = {ERA, PHOTO, EDU, JOBS, QUALS, drop:$('eduDrop').checked, schools:{}}; FIELDS.forEach(k=>o[k]=$(k).value); document.querySelectorAll('#schoolNames input').forEach(i=>o.schools[i.dataset.k]=i.value); return o; }
+function restore(o){
+  FIELDS.forEach(k=>{ if(o[k]!=null) $(k).value = o[k]; });
+  ERA = o.ERA||'wa'; $('eraSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.v===ERA));
+  PHOTO = o.PHOTO||''; EDU = o.EDU||[]; JOBS = o.JOBS||[]; QUALS = o.QUALS||[]; $('eduDrop').checked = !!o.drop;
+  renderSchoolNames(); document.querySelectorAll('#schoolNames input').forEach(i=>{ if(o.schools && o.schools[i.dataset.k]) i.value = o.schools[i.dataset.k]; });
+  showPhoto(); renderEdu(); renderJobs(); renderQuals(); updateAge();
+}
+$('saveDraft').addEventListener('click', ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(collect())); alertBox('このスマホの中に保存しました。'); }catch(e){ alertBox('保存できませんでした（写真が大きすぎる場合があります）。'); } });
+$('clearDraft').addEventListener('click', ()=>{ try{ localStorage.removeItem(KEY); }catch(e){} alertBox('保存した下書きを消しました。'); });
+
+// ---------- はじめに ----------
+(function init(){
+  const d = new Date(); $('made').value = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  renderSchoolNames(); renderEdu(); renderJobs(); renderQuals();
+  let saved = null; try{ saved = JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  if(saved){ restore(saved); alertBox('前に保存した下書きを読み込みました。'); }
+  if(JOBT && !$('motive').value) $('motive').placeholder = '「'+JOBT+'」に応募する理由など';
+})();
+window.__rs = { eraYM, elemStartYear, ageAt, calcEdu, buildSheet, set ERA(v){ ERA=v; } };
+})();
+</script>
+</body>
+</html>

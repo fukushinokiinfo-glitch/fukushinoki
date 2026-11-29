@@ -1,0 +1,5 @@
+# 福祉の樹：GitHubからNetlifyに出す時の設定
+# site/ の中身がそのまま公開され、netlify/edge-functions/ のエッジ機能が動きます。
+[build]
+  publish = "site"
+  command = ""

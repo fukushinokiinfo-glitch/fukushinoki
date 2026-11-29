@@ -1,0 +1,13 @@
+{
+  "name": "福祉の樹｜滋賀県の福祉・介護求人",
+  "short_name": "福祉の樹",
+  "start_url": "/?source=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F2EA",
+  "theme_color": "#3F5D3A",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

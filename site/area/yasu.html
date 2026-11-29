@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>野洲市の介護・福祉の求人｜福祉の樹</title>
+<meta name="description" content="野洲市の介護・福祉の求人をまとめています。訪問介護、デイサービス、グループホーム、放課後等デイサービスなど。登録なしで探せて、応募は事業所へ直接。">
+<link rel="canonical" href="https://fukushi-no-ki.com/area/yasu.html">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{ --paper:#F5F2EA; --card:#FFFFFF; --ink:#25291F; --moss:#3F5D3A; --moss-deep:#2C4227; --clay:#B4703B; --line:#DAD4C3; --muted:#6E665A; }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Hiragino Sans','Noto Sans JP',sans-serif; line-height:1.9; font-size:15px;}
+  .wrap{max-width:760px; margin:0 auto; padding:24px 20px 72px;}
+  a{color:var(--moss);}
+  .kicker{color:var(--clay); font-size:13px; font-weight:700; margin-top:18px;}
+  h1{font-size:23px; line-height:1.5; margin:4px 0 10px;}
+  h2{font-size:18px; margin:36px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--moss);}
+  h3{font-size:15.5px; margin:20px 0 6px; color:var(--moss-deep);}
+  p{margin:0 0 12px;}
+  .box{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:12px 0;}
+  table{width:100%; border-collapse:collapse; font-size:14px; background:var(--card);}
+  th, td{border:1px solid var(--line); padding:9px 10px; vertical-align:top; text-align:left;}
+  th{background:#EFE6D4; width:32%; font-weight:600;}
+  .scroll{overflow-x:auto;}
+  ul{padding-left:1.3em; margin:0 0 12px;}
+  .cta{display:block; text-align:center; margin:12px 0; padding:13px; border-radius:999px; font-weight:700; text-decoration:none;}
+  .cta.green{background:#06C755; color:#fff;}
+  .cta.moss{background:var(--moss); color:#fff;}
+  .small{font-size:13px; color:var(--muted);}
+  .sim label{display:block; font-size:13px; color:var(--muted); margin:6px 0;}
+  .sim select{display:block; width:100%; margin-top:4px; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font:inherit; font-size:16px; color:var(--ink);}
+  .road{padding-left:1.3em;} .road li{margin-bottom:8px;}
+</style>
+<style>.jl a{display:block; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; text-decoration:none; color:var(--ink);} .jl b{display:block;} .jl span{display:block; font-size:13px; color:var(--muted);}</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/">← 福祉の樹のトップへ</a>
+  <div class="kicker">エリアから探す</div>
+  <h1>野洲市の介護・福祉の求人</h1>
+  <p>JR野洲駅を中心に、のどかな住宅地が広がるまちです。訪問介護や施設の仕事に加え、地域に根ざした小さな事業所も多いエリアです。</p>
+  <h2>野洲市で募集中の求人</h2>
+  <div class="jl" id="list"><p class="small">求人を読み込んでいます…</p></div>
+  <a class="cta moss" href="/?city=野洲市&to=search">野洲市の求人を条件でしぼって探す</a>
+  <h2>ほかのエリア</h2>
+  <p><a href="/area/kusatsu.html">草津市</a>　<a href="/area/moriyama.html">守山市</a>　<a href="/area/ritto.html">栗東市</a>　<a href="/area/otsu.html">大津市</a></p>
+  <p class="small">福祉の樹は、滋賀県の福祉・介護の求人を、登録なしで探せるサイトです。応募は、求人に載っている事業所へ直接お願いします。</p>
+</div>
+<script>
+(function(){
+  const CITY = '野洲市';
+  const URL_ = 'https://docs.google.com/spreadsheets/d/1yQ86OVV1F7mpso3xoLoXoAby6B20hEGg/export?format=csv';
+  const esc = s=>String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function parseCSV(t){ const rows=[]; let row=[], f='', q=false; for(let i=0;i<t.length;i++){ const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){ row.push(f); f=''; } else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=''; } else if(c!=='\r') f+=c; }
+    if(f!==''||row.length){ row.push(f); rows.push(row); } return rows; }
+  fetch(URL_).then(r=>r.text()).then(t=>{
+    const rows = parseCSV(t.replace(/^\uFEFF/,'')); const h = rows[0].map(x=>x.trim()); const ix = n=>h.indexOf(n);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const list = rows.slice(1).filter(r=>{
+      if((r[ix('公開')]||'').trim()!=='公開') return false;
+      const end = r[ix('掲載終了日')]; if(end){ const d=new Date(end); if(!isNaN(d) && d<today) return false; }
+      const area = (r[ix('訪問エリア')]||''); return (r[ix('市区町村')]||'').trim()===CITY || area.includes(CITY) || area.includes(CITY.replace(/[市町]$/,''));
+    });
+    const box = document.getElementById('list');
+    if(!list.length){ box.innerHTML = '<p>いま、野洲市の求人は掲載されていません。ほかのエリアの求人もご覧ください。</p>'; return; }
+    function jobId(r){ const svc=(r[ix('サービス種別1')]||'').trim(), emp=(r[ix('雇用形態')]||'').trim(); const title=(r[ix('求人タイトル')]||'').trim() || ((svc||'求人')+(emp?'（'+emp+'）':'')); const s=(r[ix('事業所名')]||'').trim()+'|'+title+'|'+emp; let h=5381; for(let k=0;k<s.length;k++){ h=((h<<5)+h+s.charCodeAt(k))>>>0; } return 'j'+h.toString(36); }
+    box.innerHTML = list.map(r=>{
+      return '<a href="/?job='+encodeURIComponent(jobId(r))+'"><b>'+esc(r[ix('求人タイトル')])+'</b><span>'+esc(r[ix('事業所名')])+'</span><span>'+esc(r[ix('給与')])+'　'+esc(r[ix('雇用形態')])+'</span></a>'; }).join('');
+  }).catch(()=>{ document.getElementById('list').innerHTML = '<p>求人を読み込めませんでした。<a href="/?city=野洲市&to=search">こちら</a>からご覧ください。</p>'; });
+})();
+</script>
+</body>
+</html>
