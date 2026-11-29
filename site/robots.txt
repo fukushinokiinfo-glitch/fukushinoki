@@ -3,4 +3,3 @@ Allow: /
 Disallow: /keisai-form.html
 
 Sitemap: https://fukushi-no-ki.com/sitemap.xml
-Sitemap: https://script.google.com/macros/s/AKfycbzu3DHwIzX97dGxHuJJRnvFCPex0lO_IptOTmqRLt0mfWZum4kp4bqM6qrlzzQ8Hw-Y/exec?sitemap=1

@@ -50,13 +50,15 @@
 <script>
 (function(){
   const CITY = '栗東市';
-  const URL_ = 'https://docs.google.com/spreadsheets/d/1yQ86OVV1F7mpso3xoLoXoAby6B20hEGg/export?format=csv';
+  const URL_ = 'https://docs.google.com/spreadsheets/d/1ckpDZAQ9f8ydxJX8J_1mv8vQkIAm20eoG9S3UVGSMyw/export?format=csv';
   const esc = s=>String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function parseCSV(t){ const rows=[]; let row=[], f='', q=false; for(let i=0;i<t.length;i++){ const c=t[i];
     if(q){ if(c==='"'){ if(t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
     else if(c==='"') q=true; else if(c===','){ row.push(f); f=''; } else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=''; } else if(c!=='\r') f+=c; }
     if(f!==''||row.length){ row.push(f); rows.push(row); } return rows; }
-  fetch(URL_).then(r=>r.text()).then(t=>{
+  fetch(URL_).then(r=>r.ok?r.text():Promise.reject()).then(t=>/^\s*</.test(t)?Promise.reject():t)
+    .catch(()=>fetch(URL_.replace(/\/d\/[^/]+\//,'/d/1yQ86OVV1F7mpso3xoLoXoAby6B20hEGg/')).then(r=>r.text())) // 切りかえ中の予備
+    .then(t=>{
     const rows = parseCSV(t.replace(/^\uFEFF/,'')); const h = rows[0].map(x=>x.trim()); const ix = n=>h.indexOf(n);
     const today = new Date(); today.setHours(0,0,0,0);
     const list = rows.slice(1).filter(r=>{
