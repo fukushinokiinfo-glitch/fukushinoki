@@ -4,12 +4,3 @@
   publish = "site"
   command = ""
 
-# 管理画面（検索に出さない・ほかのサイトに埋め込ませない・ためておかない）
-[[headers]]
-  for = "/desk-rdml6j0t/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow, noarchive"
-    X-Frame-Options = "DENY"
-    Referrer-Policy = "no-referrer"
-    Cache-Control = "no-store"
-    X-Content-Type-Options = "nosniff"
