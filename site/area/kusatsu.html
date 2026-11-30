@@ -56,9 +56,7 @@
     if(q){ if(c==='"'){ if(t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
     else if(c==='"') q=true; else if(c===','){ row.push(f); f=''; } else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=''; } else if(c!=='\r') f+=c; }
     if(f!==''||row.length){ row.push(f); rows.push(row); } return rows; }
-  fetch(URL_).then(r=>r.ok?r.text():Promise.reject()).then(t=>/^\s*</.test(t)?Promise.reject():t)
-    .catch(()=>fetch(URL_.replace(/\/d\/[^/]+\//,'/d/1yQ86OVV1F7mpso3xoLoXoAby6B20hEGg/')).then(r=>r.text())) // 切りかえ中の予備
-    .then(t=>{
+  fetch(URL_).then(r=>r.text()).then(t=>{
     const rows = parseCSV(t.replace(/^\uFEFF/,'')); const h = rows[0].map(x=>x.trim()); const ix = n=>h.indexOf(n);
     const today = new Date(); today.setHours(0,0,0,0);
     const list = rows.slice(1).filter(r=>{

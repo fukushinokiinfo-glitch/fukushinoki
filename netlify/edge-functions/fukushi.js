@@ -9,8 +9,6 @@
 
 const SITE = 'https://fukushi-no-ki.com/';
 const SHEET = 'https://docs.google.com/spreadsheets/d/1ckpDZAQ9f8ydxJX8J_1mv8vQkIAm20eoG9S3UVGSMyw/export?format=csv';
-// 切りかえ中の予備：新しいシートが読めないときだけ使う
-const SHEET_OLD = 'https://docs.google.com/spreadsheets/d/1yQ86OVV1F7mpso3xoLoXoAby6B20hEGg/export?format=csv';
 const AREAS = { kusatsu: '草津市', moriyama: '守山市', ritto: '栗東市', yasu: '野洲市', otsu: '大津市' };
 const CACHE = 'public, durable, s-maxage=300, stale-while-revalidate=86400';
 
@@ -115,7 +113,7 @@ const SSR_JS = '<script>(function(){var b=document.getElementById("modalBg");if(
 const HTML_HEADERS = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': CACHE };
 
 async function loadJobs() {
-  for (const url of [SHEET, SHEET_OLD]) {
+  for (const url of [SHEET]) {
     try {
       const res = await fetch(url, { headers: { 'user-agent': 'fukushi-no-ki-edge' } });
       if (!res.ok) continue;

@@ -623,18 +623,12 @@ function toImageUrl(u){
 
 // ---- 広告バナー ----
 // 【要設定】「広告」タブを作って「ウェブに公開」したCSVのURLをここに貼ってください
-// 切りかえ中の予備：新しいシートが読めないときだけ、前のシートを読む
-const SHEET_ID_OLD = "1yQ86OVV1F7mpso3xoLoXoAby6B20hEGg";
-async function sheetFetch(url){
-  try{ const r = await fetch(url); if(r.ok){ const t = await r.text(); if(!/^\s*</.test(t)) return { ok:true, text:async()=>t }; } }catch(e){}
-  return fetch(url.replace(/\/d\/[^/]+\//, '/d/'+SHEET_ID_OLD+'/'));
-}
 const ADS_CSV_URL = "https://docs.google.com/spreadsheets/d/1ckpDZAQ9f8ydxJX8J_1mv8vQkIAm20eoG9S3UVGSMyw/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent("広告");
 
 async function loadAds(){
   if(!ADS_CSV_URL) return;
   try{
-    const res = await sheetFetch(ADS_CSV_URL);
+    const res = await fetch(ADS_CSV_URL);
     if(!res.ok) return;
     const text = await res.text();
     const rows = parseCSV(text);
@@ -918,7 +912,7 @@ document.getElementById('spdBg').addEventListener('click', e=>{ if(e.target.id =
 async function loadJobs(){
   countEl.textContent = '読み込み中…';
   try{
-    const res = await sheetFetch(SHEET_CSV_URL);
+    const res = await fetch(SHEET_CSV_URL);
     if(!res.ok) throw new Error('fetch failed');
     const text = await res.text();
     JOBS = rowsToJobs(parseCSV(text));
