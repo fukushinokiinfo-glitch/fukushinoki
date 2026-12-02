@@ -747,11 +747,12 @@ function rowsToJobs(rows){
   });
   return out;
 }
-function toNum(s){ const n = parseInt(String(s).replace(/[^0-9]/g,''),10); return isNaN(n)?null:n; }
+function toNum(s){ const n = parseInt(String(s).replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-65248)).replace(/[^0-9]/g,''),10); return isNaN(n)?null:n; }
 function parseDate(s){
-  s = String(s||'').trim(); if(!s) return '';
-  const m = s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
-  if(!m) return '';
+  s = String(s||'').replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim(); if(!s) return '';
+  let m = s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if(!m){ const k = s.match(/^(\d{1,2})\D+(\d{1,2})\D*$/); if(!k) return '';
+    const now = new Date(); let y = now.getFullYear(); if(+k[1] > now.getMonth() + 2) y--; m = [0, y, k[1], k[2]]; }
   return m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2);
 }
 function jobIdOf(raw){
