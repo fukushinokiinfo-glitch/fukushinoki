@@ -400,6 +400,35 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="福祉の樹">
+<style id="freeCss">
+.job-kind{display:inline-block; font-size:11px; font-weight:700; color:#fff; padding:2px 8px; border-radius:99px; margin-right:4px; vertical-align:1px;}
+.job-kind.gyosei{background:#2F4A6B;}
+.job-kind.volunteer{background:#3E7D4F;}
+.kind-tiles{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap:8px; margin:8px 0 12px;}
+.kind-tiles button{display:flex; justify-content:space-between; align-items:center; gap:8px; font:inherit; text-align:left; background:#fff; border:1.5px solid #3E7D4F; border-radius:10px; padding:10px 14px; cursor:pointer; color:#24452D;}
+.kind-tiles b{font-size:15px;} .kind-tiles span{font-weight:700; white-space:nowrap;}
+.kind-bar{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#F1F7EF; border:1px solid #BCD7BE; border-radius:10px; padding:10px 14px; margin:8px 0 12px; font-size:14px;}
+.kind-bar button{font:inherit; font-weight:700; border:1.5px solid #3E7D4F; color:#3E7D4F; background:#fff; border-radius:99px; padding:5px 12px; cursor:pointer;}
+.grp-sec{margin:6px 0 16px;}
+.grp-h{font-size:20px; margin:0 0 4px;}
+.grp-lead{margin:0 0 10px; font-size:14px;}
+.grp-list{display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr));}
+.grp-card{background:#fff; border:1px solid #DCD6C8; border-top:5px solid #3E7D4F; border-radius:8px; padding:14px 16px; min-width:0;}
+.grp-ph{width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:6px; margin-bottom:8px;}
+.grp-k{font-size:12px; opacity:.75;}
+.grp-card h3{margin:2px 0 6px; font-size:18px;}
+.grp-intro{margin:0 0 8px; font-size:14px; line-height:1.7;}
+.grp-dl{margin:0; display:grid; gap:4px;}
+.grp-dl div{display:grid; grid-template-columns:7.5em 1fr; gap:8px; font-size:13.5px; line-height:1.6;}
+.grp-dl dt{opacity:.75; font-weight:700;}
+.grp-dl dd{margin:0; min-width:0; overflow-wrap:anywhere;}
+.grp-acts{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+.grp-acts a, .grp-acts button{font:inherit; font-size:14px; font-weight:700; border:1.5px solid #3E7D4F; color:#3E7D4F; background:#fff; border-radius:99px; padding:7px 14px; text-decoration:none; cursor:pointer;}
+.grp-acts .fill{background:#3E7D4F; color:#fff;}
+.free-box{margin:14px 0 10px; border:2px solid #3E7D4F; border-radius:14px; background:#F1F7EF; padding:14px 16px; text-align:left;}
+.free-box b{font-size:16px; color:#24452D;}
+.free-box p{margin:6px 0 0; font-size:14px; line-height:1.75;}
+</style>
 </head>
 <body>
 
@@ -490,6 +519,8 @@
     <div class="filter-count" id="count"></div>
     <div id="quizChip"></div>
     <div id="orgHead"></div>
+    <div id="kindBox"></div>
+    <div id="groupBox"></div>
     <div id="recentBox"></div>
     <div class="quick-tags" id="quickTags"></div>
 
@@ -543,6 +574,8 @@
       <div class="kicker">事業所の方へ</div>
       <h2>求人の掲載をご希望の方はこちら</h2>
       <p>料金は1事業所あたりで、求人は何件でも掲載できます。月額プランは月5,000円（最初の1ヶ月は無料）、年間プランは年50,000円です。まずはお気軽にご連絡ください。折り返しご案内いたします。</p>
+      <div class="free-box" id="free"><b>行政・公的機関とボランティア団体は、無料で載せられます</b>
+        <p>市町の役所や公立の保育園・学校・福祉施設などの、福祉に関わる職員募集と、福祉のボランティア団体（子ども食堂、高齢者の見守り、障害のある方の支援など）の紹介・募集は、掲載料がかかりません。入力フォームで「行政・公的機関」か「ボランティア団体」を選んでお申し込みください。内容を確かめてから載せます。お金のための仕事をボランティアの名前でさせるもの、勧誘や販売が目的のものは載せられません。</p></div>
       <details class="apply">
         <summary class="btn">掲載を申し込む</summary>
         <div class="apply-box">
@@ -711,7 +744,7 @@ function rowsToJobs(rows){
   const F = ['法人名','事業所名','求人タイトル','市区町村','所在地','訪問エリア','路線','最寄り駅','雇用形態',
     '給与形態','給与下限','給与上限','給与','給与の詳細','勤務時間・シフト','休日','仕事内容','応募資格',
     '歓迎する資格・経験','待遇・手当','選考の流れ','事業所の紹介','連絡先電話','連絡先メール','ホームページ・SNS',
-    '写真URL','掲載日','更新日','掲載終了日','公開','見学','1日の流れ','働いてる人の声','給与の締め日','給与の支払日','プラン','足りない時間帯','大変なところ'];
+    '写真URL','掲載日','更新日','掲載終了日','公開','区分','見学','1日の流れ','働いてる人の声','給与の締め日','給与の支払日','プラン','足りない時間帯','大変なところ'];
   const col = {}; F.forEach(n=>col[n]=idx(n));
   const get = (r,n) => col[n]>=0 ? String(r[col[n]]||'').trim() : '';
   const today = new Date(); today.setHours(0,0,0,0);
@@ -732,6 +765,8 @@ function rowsToJobs(rows){
       web:get(r,'ホームページ・SNS'), photo:toImageUrl(get(r,'写真URL')), photos:group('写真URL').map(k=>toImageUrl(String(r[k]||'').trim())).filter(Boolean), posted:parseDate(get(r,'掲載日')), updated:parseDate(get(r,'更新日'))||parseDate(get(r,'掲載日')), expires:exp,
       visit:get(r,'見学'), day:get(r,'1日の流れ'), voice:get(r,'働いてる人の声'), cutoff:get(r,'給与の締め日'), payday:get(r,'給与の支払日'), plan:get(r,'プラン'), need:get(r,'足りない時間帯'), hard:get(r,'大変なところ')
     };
+    raw.kind = kindOf(get(r,'区分'));
+    if(raw.kind === 'volunteer'){ if(!raw.salary) raw.salary = '無償（ボランティア）'; if(!raw.employ) raw.employ = 'ボランティア'; }
     if(/OK|ＯＫ|可|できます/.test(raw.visit) && !splitMulti(raw.tags).includes('見学OK')) raw.tags = raw.tags ? raw.tags+',見学OK' : '見学OK';
     if(!raw.title) raw.title = (splitMulti(raw.service)[0]||'求人') + (raw.employ ? '（'+raw.employ+'）' : '');
     raw.success = /成功報酬/.test(raw.plan||'');
@@ -747,6 +782,10 @@ function rowsToJobs(rows){
   });
   return out;
 }
+function kindOf(v){ v = String(v||''); return /ボランティア/.test(v) ? 'volunteer' : /行政|公的|公務|官公庁/.test(v) ? 'gyosei' : ''; }
+const KIND_LABEL = { gyosei:'行政・公的機関', volunteer:'ボランティア' };
+function kindBadge(j){ const k = j.raw.kind; return k ? '<span class="job-kind ' + k + '">' + KIND_LABEL[k] + '</span>' : ''; }
+let KIND_FILTER = ''; try{ const k0 = new URLSearchParams(location.search).get('kind'); if(k0 === 'gyosei' || k0 === 'volunteer') KIND_FILTER = k0; }catch(e){}
 function toNum(s){ const n = parseInt(String(s).replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-65248)).replace(/[^0-9]/g,''),10); return isNaN(n)?null:n; }
 function parseDate(s){
   s = String(s||'').replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim(); if(!s) return '';
@@ -923,6 +962,7 @@ async function loadJobs(){
     applyUrlFilters();
     render();
     loadSpots();
+    await loadGroups();
     openFromUrl();
   }catch(err){
     resultsEl.innerHTML = '<div class="no-result">求人データを読み込めませんでした。時間をおいて開き直してください。</div>';
@@ -954,7 +994,7 @@ function cardHTML(j, saved){
   return `
       <button class="save-btn ${saved?'saved':''}" aria-label="保存">${saved?'♥':'♡'}</button>
       ${j.photo?`<img class="job-photo" src="${j.photo}" alt="${j.org}" loading="lazy">`:''}
-      ${isNew(j)?'<span class="job-new">NEW</span> ':''}${splitMulti(j.service).map(s=>`<span class="job-type">${s}</span>`).join(' ')}
+      ${isNew(j)?'<span class="job-new">NEW</span> ':''}${kindBadge(j)}${splitMulti(j.service).map(s=>`<span class="job-type">${s}</span>`).join(' ')}
       <div class="job-name">${j.title}</div>
       <div class="job-org">${j.org}</div>
       <div class="job-org">${loc}</div>
@@ -967,6 +1007,56 @@ function cardHTML(j, saved){
         ${j.tel?`<a class="fill" href="tel:${j.tel.replace(/-/g,'')}">電話する</a>`:''}
         ${j.mail?`<a href="mailto:${j.mail}">メールする</a>`:''}
       </div>`;
+}
+
+// ---- 行政・公的機関とボランティア（無料枠） ----
+const GROUPS_CSV_URL = "https://docs.google.com/spreadsheets/d/1ckpDZAQ9f8ydxJX8J_1mv8vQkIAm20eoG9S3UVGSMyw/export?format=csv&gid=79793371";
+var GROUPS = [];
+async function loadGroups(){
+  try{
+    const res = await fetch(GROUPS_CSV_URL); if(!res.ok) return;
+    const rows = parseCSV(await res.text()); if(rows.length < 2) return;
+    const h = rows[0].map(x=>String(x).trim()), g = (r, n)=>{ const i = h.indexOf(n); return i < 0 ? '' : String(r[i]||'').trim(); };
+    GROUPS = rows.slice(1).filter(r=>g(r,'公開') === '公開' && g(r,'団体名')).map(r=>({
+      name:g(r,'団体名'), pref:g(r,'都道府県'), city:g(r,'市区町村'), place:g(r,'活動場所'), act:g(r,'活動内容'), when:g(r,'活動日・時間'),
+      who:g(r,'参加できる人'), cost:g(r,'費用'), tel:g(r,'連絡先電話'), mail:g(r,'連絡先メール'), web:g(r,'ホームページ・SNS'), photo:toImageUrl(g(r,'写真URL')), intro:g(r,'団体の紹介') }));
+    renderKind();
+  }catch(e){}
+}
+function groupOf(name){ return GROUPS.find(x=>x.name === name) || null; }
+function groupRows(x){
+  const row = (k, v)=> v ? '<div><dt>'+k+'</dt><dd>'+v+'</dd></div>' : '';
+  return row('活動内容', nl(esc(x.act))) + row('活動日・時間', nl(esc(x.when))) + row('活動場所', esc(x.place || (x.pref + x.city))) + row('参加できる人', nl(esc(x.who))) + row('費用', esc(x.cost));
+}
+function groupInJobHTML(j){ const x = groupOf(j.raw.org); return x ? '<div class="job-intro"><div class="ttl">この団体の活動</div><dl class="grp-dl">' + groupRows(x) + '</dl></div>' : ''; }
+function setKind(k){
+  KIND_FILTER = k;
+  try{ const u = new URL(location.href); if(k) u.searchParams.set('kind', k); else u.searchParams.delete('kind'); history.replaceState(null, '', u.pathname + u.search + u.hash); }catch(e){}
+  render(); const c = document.getElementById('count'); if(c) c.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function renderKind(){
+  const box = document.getElementById('kindBox'), gb = document.getElementById('groupBox'); if(!box || !gb) return;
+  const n = k => JOBS.filter(j=>j.raw.kind === k).length, ng = n('gyosei'), nv = n('volunteer');
+  if(KIND_FILTER){
+    box.innerHTML = '<div class="kind-bar"><span>「' + (KIND_FILTER === 'gyosei' ? '行政・公的機関の求人' : 'ボランティアの募集') + '」だけを表示しています</span><button type="button" data-k="">すべての求人を見る</button></div>';
+  } else {
+    box.innerHTML = (ng || nv) ? '<div class="kind-tiles">' + (ng ? '<button type="button" data-k="gyosei"><b>行政・公的機関の求人</b><span>' + ng + '件</span></button>' : '') + (nv ? '<button type="button" data-k="volunteer"><b>ボランティアの募集と団体</b><span>' + nv + '件</span></button>' : '') + '</div>' : '';
+  }
+  box.onclick = e=>{ const b = e.target.closest('button[data-k]'); if(b) setKind(b.dataset.k); };
+  if(KIND_FILTER !== 'volunteer' || !GROUPS.length){ gb.innerHTML = ''; return; }
+  const cnt = name => JOBS.filter(j=>j.raw.kind === 'volunteer' && j.raw.org === name).length;
+  gb.innerHTML = '<section class="grp-sec"><h2 class="grp-h">ボランティア団体</h2><p class="grp-lead">活動している団体の紹介です。参加したい時は、団体へ直接連絡してください。</p><div class="grp-list">' +
+    GROUPS.map((x, i)=>{
+      const c = cnt(x.name), web = /^https?:\/\//i.test(x.web) ? x.web : '';
+      return '<article class="grp-card">' + (x.photo ? '<img class="grp-ph" src="'+esc(x.photo)+'" alt="'+esc(x.name)+'" loading="lazy">' : '') +
+        '<div class="grp-k">' + esc([x.pref, x.city].filter(Boolean).join('')) + '</div><h3>' + esc(x.name) + '</h3>' +
+        (x.intro ? '<p class="grp-intro">' + nl(esc(x.intro)) + '</p>' : '') + '<dl class="grp-dl">' + groupRows(x) + '</dl>' +
+        '<div class="grp-acts">' + (x.tel ? '<a class="fill" href="tel:'+esc(x.tel.replace(/[^0-9+]/g,''))+'">電話する（'+esc(x.tel)+'）</a>' : '') +
+        (x.mail ? '<a href="mailto:'+esc(x.mail)+'?subject='+encodeURIComponent('【福祉の樹を見て】'+x.name)+'">メールする</a>' : '') +
+        (web ? '<a href="'+esc(web)+'" target="_blank" rel="noopener">ホームページ・SNS</a>' : '') +
+        (c ? '<button type="button" class="grp-jobs" data-g="'+i+'">この団体の募集（'+c+'件）</button>' : '') + '</div></article>';
+    }).join('') + '</div></section>';
+  gb.onclick = e=>{ const b = e.target.closest('.grp-jobs'); if(!b) return; els.q.value = GROUPS[+b.dataset.g].name; render(); document.getElementById('count').scrollIntoView({behavior:'smooth', block:'start'}); };
 }
 
 // ---- 家からの近さ（目安。場所はこの端末の中だけで使う） ----
@@ -1164,7 +1254,7 @@ function modalHTML(j, saved){
     <button class="modal-close" id="modalClose">✕</button>
     <button class="save-btn modal-save ${saved?'saved':''}" aria-label="保存">${saved?'♥ 保存済み':'♡ 保存する'}</button>
     ${galleryHTML(j)}
-    ${splitMulti(j.service).map(s=>`<span class="job-type">${s}</span>`).join(' ')}
+    ${kindBadge(j)}${splitMulti(j.service).map(s=>`<span class="job-type">${s}</span>`).join(' ')}
     <h3 class="job-name" style="font-size:19px;">${j.title}</h3>
     <div class="job-org">${j.org}</div>
     ${'speechSynthesis' in window ? '<button class="read-btn" type="button">🔈 読み上げる</button>' : ''}
@@ -1180,20 +1270,21 @@ function modalHTML(j, saved){
     ${needHTML(j)}
     ${j.hard?`<div class="job-intro hard"><div class="ttl">この仕事の大変なところ（事業所より）</div>${nl(j.hard)}</div>`:''}
     ${j.voice?`<div class="job-intro"><div class="ttl">働いてる人の声</div>${nl(j.voice)}</div>`:''}
-    ${j.intro?`<div class="job-intro"><div class="ttl">事業所の紹介</div>${nl(j.intro)}</div>`:''}
+    ${j.intro?`<div class="job-intro"><div class="ttl">${j.raw.kind==='volunteer'?'団体の紹介':'事業所の紹介'}</div>${nl(j.intro)}</div>`:''}
+    ${j.raw.kind==='volunteer' ? groupInJobHTML(j) : ''}
     <div class="job-contact">
       ${j.tel?`<a class="fill" href="tel:${j.tel.replace(/-/g,'')}">電話で応募・問い合わせ</a>`:''}
       ${j.mail?`<a href="mailto:${j.mail}?subject=${encodeURIComponent('【福祉の樹を見て】'+j.raw.title)}">メールで応募・問い合わせ</a>`:''}
     </div>
-    <p class="apply-note">応募は事業所へ直接届きます。福祉の樹は求人情報の掲載のみを行っています。</p>
+    <p class="apply-note">${j.raw.kind==='volunteer' ? '申し込みは団体へ直接届きます。参加の前に、活動の内容や保険のことを団体に確かめてください。' : '応募は事業所へ直接届きます。'}福祉の樹は求人情報の掲載のみを行っています。</p>
     <div class="tool-row">
       <button class="tool-btn" type="button" data-tool="script">応募の電話・メールの台本</button>
       <button class="tool-btn" type="button" data-tool="cal">面接の日をカレンダーに</button>
       <button class="tool-btn" type="button" data-tool="cmp">${cmpHas(j) ? '比べるリストから外す' : '比べるリストに入れる'}</button>
       <a class="tool-btn" href="${familyShareUrl([j])}" target="_blank" rel="noopener">家族にLINEで相談</a>
     </div>
-    <button class="prep-btn" type="button">面接の準備をする</button>
-    <a class="prep-btn resume-link" href="/rirekisho.html?org=${encodeURIComponent(j.raw.org)}&title=${encodeURIComponent(j.raw.title)}">履歴書をつくる</a>
+    ${j.raw.kind==='volunteer' ? '' : '<button class="prep-btn" type="button">面接の準備をする</button>'}
+    <a class="prep-btn resume-link" href="/rirekisho.html?org=${encodeURIComponent(j.raw.org)}&title=${encodeURIComponent(j.raw.title)}"${j.raw.kind==='volunteer'?' hidden':''}>履歴書をつくる</a>
     ${visitBtn(j)}
     <a class="share-btn" href="${lineShareUrl(j)}" target="_blank" rel="noopener">この求人をLINEで送る</a>
     ${j.raw.success ? '' : '<button class="print-btn" type="button">この求人を印刷する</button><button class="flyer-btn" type="button">求人チラシを作る（事業所さま向け）</button>'}
@@ -1204,7 +1295,7 @@ const EMP_MAP = {'正社員':'FULL_TIME','パート':'PART_TIME','アルバイ�
 const UNIT_MAP = {'時給':'HOUR','日給':'DAY','月給':'MONTH','年俸':'YEAR'};
 function jobPostingData(j){
   const r = j.raw;
-  if(!r.posted || !r.title) return null;
+  if(!r.posted || !r.title || r.kind === 'volunteer') return null;
   const esch = s => esc(s).replace(/\n/g,'<br>');
   const parts = [['仕事内容',r.desc],['給与',[r.salary,r.salaryDetail].filter(Boolean).join('\n')],['勤務時間・シフト',r.hours],['休日',r.holiday],
     ['応募資格',r.require],['歓迎する資格・経験',r.welcome],['待遇・手当',r.benefits],['選考の流れ',r.selection],['事業所の紹介',r.intro]]
@@ -1218,6 +1309,7 @@ function jobPostingData(j){
     identifier:{'@type':'PropertyValue', name:r.org, value:j.id}
   };
   if(r.address) d.jobLocation.address.streetAddress = r.address;
+  if(r.kind === 'gyosei') d.hiringOrganization['@type'] = 'GovernmentOrganization';
   if(/^https?:\/\//i.test(r.web)) d.hiringOrganization.sameAs = r.web;
   if(r.expires) d.validThrough = r.expires+'T23:59';
   if(EMP_MAP[r.employ]) d.employmentType = EMP_MAP[r.employ];
@@ -1233,8 +1325,8 @@ function render(){
     employ:els.employ.value, shift:els.shift.value, qual:els.qual.value, q:els.q.value.trim(),
     tags:[...document.querySelectorAll('#checks input:checked')].map(c=>c.value)
   };
-  const filtered = JOBS.filter(j=> matchJob(j,f) && !(savedOnlyEl && savedOnlyEl.checked && !isSaved(j)) && (!QUIZ_FILTER || QUIZ_FILTER.some(s=>splitMulti(j.raw.service).includes(s))) && (!ORG_FILTER || (j.raw.org===ORG_FILTER && !j.raw.success)) && (!BOT_LIST || BOT_LIST.includes(j.id)) && availMatch(j));
-  renderOrgHead(); if(typeof SPOTS_READY !== 'undefined' && SPOTS_READY) renderSpots();
+  const filtered = JOBS.filter(j=> matchJob(j,f) && !(savedOnlyEl && savedOnlyEl.checked && !isSaved(j)) && (!QUIZ_FILTER || QUIZ_FILTER.some(s=>splitMulti(j.raw.service).includes(s))) && (!ORG_FILTER || (j.raw.org===ORG_FILTER && !j.raw.success)) && (!KIND_FILTER || j.raw.kind===KIND_FILTER) && (!BOT_LIST || BOT_LIST.includes(j.id)) && availMatch(j));
+  renderOrgHead(); renderKind(); if(typeof SPOTS_READY !== 'undefined' && SPOTS_READY) renderSpots();
   LAST_FILTERED = filtered;
   renderQuizChip();
   renderRecent(); renderCmpBar();

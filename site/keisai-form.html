@@ -49,6 +49,7 @@
   .score-tips li{font-size:13px; padding:7px 0; border-top:1px dashed #DAD4C3;}
   .score-tips li b{color:var(--moss, #3F5D3A);}
 </style>
+<style>.plans .free-o{border-color:#3E7D4F;} [hidden]{display:none !important;}</style>
 </head>
 <body>
 <div class="wrap">
@@ -61,7 +62,10 @@
     <div class="plans" id="plans">
       <label><input type="radio" name="plan" value="月額プラン"> 月額プラン　月5,000円（最初の1か月は無料）<small>求人は何件でも。LINE・インスタでのご紹介、求人票・チラシ、事業所ページつき</small></label>
       <label><input type="radio" name="plan" value="年間プラン"> 年間プラン　年50,000円<small>月額プランと同じ内容で、2か月分おトク</small></label>
+      <label class="free-o"><input type="radio" name="plan" value="行政・公的機関"> 行政・公的機関（無料）<small>市町の役所、公立の保育園・学校・福祉施設などの、福祉に関わる職員募集。求人は何件でも</small></label>
+      <label class="free-o"><input type="radio" name="plan" value="ボランティア"> ボランティア団体（無料）<small>子ども食堂、高齢者の見守り、障害のある方の支援など、福祉のボランティア団体の紹介と募集</small></label>
     </div>
+    <p class="small" id="kbNote" hidden>無料で掲載します。内容を確かめてから載せます。対象に当たらない時は、ご連絡します。お金のための仕事をボランティアの名前でさせるもの、勧誘や販売が目的のものは載せられません。</p>
   </div>
 
   <div class="card"><h2>事業所のこと</h2>
@@ -73,6 +77,12 @@
     <div class="row2"><div><label class="f">路線</label><select id="路線"></select></div><div><label class="f">最寄り駅</label><input type="text" id="最寄り駅" list="stations" placeholder="守山"><datalist id="stations"></datalist></div></div>
     <label class="f">ホームページ・SNS</label><input type="text" id="ホームページ・SNS" placeholder="https://">
     <label class="f">事業所の紹介</label><textarea id="事業所の紹介" placeholder="事業所の特徴や雰囲気、大切にしていることなど"></textarea>
+  </div>
+
+  <div class="card" id="volCard" hidden><h2>団体の活動（団体の紹介に載ります）</h2>
+    <label class="f">活動内容<b>必須</b></label><textarea id="g活動内容" placeholder="どんな活動をしているか（子ども食堂、見守り、送迎の手伝い など）"></textarea>
+    <div class="row2"><div><label class="f">活動日・時間</label><input type="text" id="g活動日・時間" placeholder="毎月第2土曜 10時〜12時"></div><div><label class="f">活動場所</label><input type="text" id="g活動場所" placeholder="〇〇公民館"></div></div>
+    <div class="row2"><div><label class="f">参加できる人</label><input type="text" id="g参加できる人" placeholder="高校生以上・1回だけでもOK"></div><div><label class="f">費用</label><input type="text" id="g費用" placeholder="無料／保険料300円 など"></div></div>
   </div>
 
   <div class="card"><h2>ご担当者さま（福祉の樹からのご連絡用）</h2><p class="sub">サイトには載りません。</p>
@@ -89,11 +99,11 @@
     <div class="row2"><div><label class="f">雇用形態<b>必須</b></label><select id="雇用形態"></select></div><div><label class="f">サービス種別<b>必須</b></label><select id="サービス種別1"></select></div></div>
     <div class="row2"><div><label class="f">サービス種別2</label><select id="サービス種別2"></select></div><div><label class="f">サービス種別3</label><select id="サービス種別3"></select></div></div>
     <label class="f">仕事内容<b>必須</b></label><textarea id="仕事内容" placeholder="具体的な仕事の内容"></textarea>
-    <h2 style="margin-top:14px">給与</h2>
-    <div class="row2"><div><label class="f">給与の形態<b>必須</b></label><select id="給与形態"></select></div><div></div></div>
-    <div class="row2"><div><label class="f">下限（円）<b>必須</b></label><input type="number" id="給与下限" inputmode="numeric" placeholder="1200"></div><div><label class="f">上限（円）<b>必須</b></label><input type="number" id="給与上限" inputmode="numeric" placeholder="1500"></div></div>
-    <label class="f">給与の詳細（手当の内訳など）</label><textarea id="給与の詳細" style="min-height:70px" placeholder="基本給＋資格手当＋処遇改善手当 など"></textarea>
-    <div class="row2"><div><label class="f">給与の締め日</label><input type="text" id="給与の締め日" placeholder="月末締め"></div><div><label class="f">給与の支払日</label><input type="text" id="給与の支払日" placeholder="翌月15日払い"></div></div>
+    <h2 class="pay-only" style="margin-top:14px">給与</h2>
+    <div class="row2 pay-only"><div><label class="f">給与の形態<b>必須</b></label><select id="給与形態"></select></div><div></div></div>
+    <div class="row2 pay-only"><div><label class="f">下限（円）<b>必須</b></label><input type="number" id="給与下限" inputmode="numeric" placeholder="1200"></div><div><label class="f">上限（円）<b>必須</b></label><input type="number" id="給与上限" inputmode="numeric" placeholder="1500"></div></div>
+    <label class="f pay-only">給与の詳細（手当の内訳など）</label><textarea class="pay-only" id="給与の詳細" style="min-height:70px" placeholder="基本給＋資格手当＋処遇改善手当 など"></textarea>
+    <div class="row2 pay-only"><div><label class="f">給与の締め日</label><input type="text" id="給与の締め日" placeholder="月末締め"></div><div><label class="f">給与の支払日</label><input type="text" id="給与の支払日" placeholder="翌月15日払い"></div></div>
     <h2 style="margin-top:14px">勤務時間・休日</h2>
     <label class="f">勤務時間帯（あてはまるものすべて）<b>必須</b></label><div class="checks" id="shifts"></div>
     <label class="f">勤務時間・シフト<b>必須</b></label><textarea id="勤務時間・シフト" style="min-height:70px" placeholder="9:00〜18:00（休憩60分）、週1日・1日2時間からOK など"></textarea>
@@ -116,7 +126,7 @@
     <label class="f">働いてる人の声</label><textarea id="働いてる人の声" style="min-height:70px" placeholder="職員の方のひとこと（年代・雇用形態もあれば）"></textarea>
   </div>
 
-  <div class="card"><h2>労働条件（法律で示すことになっている項目）</h2><p class="sub">職業安定法により、求人では次の労働条件を示すことになっています。</p>
+  <div class="card pay-only"><h2>労働条件（法律で示すことになっている項目）</h2><p class="sub">職業安定法により、求人では次の労働条件を示すことになっています。</p>
     <div class="row2"><div><label class="f">契約期間<b>必須</b></label><select id="契約期間"><option value="">選んでください</option><option>期間の定めなし</option><option>期間の定めあり</option></select></div><div><label class="f">期間・更新の上限</label><input type="text" id="契約期間note" placeholder="1年更新・上限なし"></div></div>
     <div class="row2"><div><label class="f">試用期間<b>必須</b></label><select id="試用期間"><option value="">選んでください</option><option>なし</option><option>あり</option></select></div><div><label class="f">試用期間の長さ</label><input type="text" id="試用期間note" placeholder="3か月・条件同じ"></div></div>
     <label class="f">加入する保険<b>必須</b></label><input type="text" id="加入保険" placeholder="雇用・労災・健康保険・厚生年金">
@@ -147,7 +157,7 @@
 (function(){
 'use strict';
 const L = {"市区町村": ["大津市", "彦根市", "長浜市", "近江八幡市", "草津市", "守山市", "栗東市", "甲賀市", "野洲市", "湖南市", "高島市", "東近江市", "米原市", "日野町", "竜王町", "愛荘町", "豊郷町", "甲良町", "多賀町"], "路線": ["JR琵琶湖線（東海道本線）", "JR湖西線", "JR草津線", "近江鉄道本線", "近江鉄道多賀線", "近江鉄道八日市線", "信楽高原鐵道信楽線", "京阪石山坂本線", "京阪京津線"], "最寄り駅": ["大津", "膳所", "石山", "瀬田", "南草津", "草津", "栗東", "手原", "守山", "野洲", "篠原", "近江八幡", "能登川", "稲枝", "彦根", "南彦根", "河瀬", "高宮", "鳥居本", "米原", "大津京", "唐崎", "比叡山坂本", "おごと温泉", "堅田", "小野", "和邇", "蓼花", "近江舞子", "北小松", "近江高島", "安曇川", "新旭", "近江今津", "マキノ", "永原", "近江塩津", "柘植", "油日", "甲賀", "寺庄", "甲南", "貴生川", "三雲", "甲西", "石部", "ひこね芹川", "彦根口", "尼子", "豊郷", "愛知川", "五箇荘", "八日市", "日野", "水口", "水口城南", "多賀大社前", "新八日市", "太郎坊宮前", "市辺", "平田", "紫香楽宮跡", "雲井", "信楽", "石山寺", "唐橋前", "松原", "中ノ庄", "錦", "瓦ヶ浜", "粟津", "大谷", "上栄町", "びわ湖浜大津", "三井寺", "皇子山", "大津市役所前", "近江神宮前", "南滋賀", "滋賀里", "穴太", "松ノ馬場", "坂本比叡山口", "追分", "四宮", "京阪山科"], "サービス種別": ["通所介護（デイサービス）", "リハビリ特化型デイ", "認知症対応型デイ", "機能訓練特化型デイ", "小規模多機能型居宅介護", "訪問介護（高齢者）", "訪問介護（障害）", "訪問介護（高齢者・障害）", "行動援護", "同行援護", "重度訪問介護", "移動支援", "訪問看護", "グループホーム（認知症）", "グループホーム（障害）", "特別養護老人ホーム", "介護老人保健施設", "サービス付き高齢者向け住宅", "生活介護（重度）", "生活介護（知的）", "就労継続支援A型", "就労継続支援B型", "放課後等デイサービス", "居宅介護支援", "障害者支援施設"], "雇用形態": ["正社員", "パート", "アルバイト", "契約社員"], "給与形態": ["時給", "日給", "月給", "年俸"], "勤務時間帯": ["早朝（6〜9時）", "日中（9〜17時）", "夕方（17〜22時）", "夜間（22〜7時）"], "必要資格": ["介護職員初任者研修（旧ヘルパー2級）", "実務者研修（旧ヘルパー1級）", "介護福祉士", "介護支援専門員（ケアマネ）", "認知症ケア専門士", "看護師", "准看護師", "理学療法士（PT）", "作業療法士（OT）", "言語聴覚士（ST）", "社会福祉士", "精神保健福祉士", "社会福祉主事", "強度行動障害支援者養成研修", "行動援護従業者養成研修", "同行援護従業者養成研修", "重度訪問介護従業者養成研修", "保育士", "幼稚園教諭", "普通自動車運転免許", "福祉車両運転技術", "無資格・未経験OK"], "特徴": ["賞与あり", "深夜手当", "資格手当", "未経験OK", "ブランクOK", "車通勤OK", "即日OK", "週1日〜OK", "扶養内OK", "Wワーク可", "正社員登用あり", "社会保険あり", "服装・髪型自由"], "公開": ["公開", "下書き"]};
-const H = ["公開", "掲載日", "掲載終了日", "法人名", "事業所名", "求人タイトル", "雇用形態", "サービス種別1", "サービス種別2", "サービス種別3", "市区町村", "所在地", "訪問エリア", "路線", "最寄り駅", "給与形態", "給与下限", "給与上限", "給与", "給与の詳細", "勤務時間帯1", "勤務時間帯2", "勤務時間帯3", "勤務時間帯4", "勤務時間・シフト", "休日", "仕事内容", "必要資格1", "必要資格2", "必要資格3", "応募資格", "歓迎する資格・経験", "特徴1", "特徴2", "特徴3", "特徴4", "特徴5", "待遇・手当", "選考の流れ", "事業所の紹介", "連絡先電話", "連絡先メール", "ホームページ・SNS", "写真URL", "写真URL2", "写真URL3", "写真URL4", "見学", "1日の流れ", "働いてる人の声", "給与の締め日", "給与の支払日", "プラン", "足りない時間帯", "大変なところ"];
+const H = ["公開", "区分", "掲載日", "掲載終了日", "法人名", "事業所名", "求人タイトル", "雇用形態", "サービス種別1", "サービス種別2", "サービス種別3", "市区町村", "所在地", "訪問エリア", "路線", "最寄り駅", "給与形態", "給与下限", "給与上限", "給与", "給与の詳細", "勤務時間帯1", "勤務時間帯2", "勤務時間帯3", "勤務時間帯4", "勤務時間・シフト", "休日", "仕事内容", "必要資格1", "必要資格2", "必要資格3", "応募資格", "歓迎する資格・経験", "特徴1", "特徴2", "特徴3", "特徴4", "特徴5", "待遇・手当", "選考の流れ", "事業所の紹介", "連絡先電話", "連絡先メール", "ホームページ・SNS", "写真URL", "写真URL2", "写真URL3", "写真URL4", "見学", "1日の流れ", "働いてる人の声", "給与の締め日", "給与の支払日", "プラン", "足りない時間帯", "大変なところ"];
 const TO = 'fukushinoki.info@gmail.com';
 const GAS = 'https://script.google.com/macros/s/AKfycbzW6JkNb7410_pRZZ3pjZBkB2tCdZ3USL1CDPI1FNX13Euxhut1uHVKnIjgBLem-qn0/exec';
 const $ = id => document.getElementById(id);
@@ -177,6 +187,8 @@ function data(){
   ['法人名','事業所名','所在地','訪問エリア','市区町村','路線','最寄り駅','ホームページ・SNS','事業所の紹介','連絡先電話','連絡先メール','求人タイトル','雇用形態','サービス種別1','サービス種別2','サービス種別3','仕事内容','給与形態','給与下限','給与上限','給与の詳細','給与の締め日','給与の支払日','勤務時間・シフト','休日','必要資格1','必要資格2','必要資格3','応募資格','歓迎する資格・経験','選考の流れ','1日の流れ','働いてる人の声'].forEach(k=>{ if(k in d) d[k]=v(k); });
   d['公開']='下書き'; d['給与']=salaryText(); d['足りない時間帯']=needText(); d['大変なところ']=v('大変なところ');
   const pl = (document.querySelector('input[name="plan"]:checked')||{}).value||''; d['プラン'] = pl.replace('プラン','');
+  const k = kubun(); d['区分'] = k === '一般' ? '' : k; if(k !== '一般') d['プラン'] = '無料';
+  if(k === 'ボランティア'){ d['雇用形態'] = 'ボランティア'; ['給与形態','給与下限','給与上限','給与','給与の詳細','給与の締め日','給与の支払日'].forEach(x=>d[x] = ''); }
   [...$('shifts').querySelectorAll('input:checked')].slice(0,4).forEach((c,i)=>d['勤務時間帯'+(i+1)]=c.value);
   [...$('tags').querySelectorAll('input:checked')].slice(0,5).forEach((c,i)=>d['特徴'+(i+1)]=c.value);
   const law = '【契約期間】'+v('契約期間')+(v('契約期間note')?'（'+v('契約期間note')+'）':'')+'　【試用期間】'+v('試用期間')+(v('試用期間note')?'（'+v('試用期間note')+'）':'')+'　【加入保険】'+v('加入保険')+'　【受動喫煙対策】'+v('受動喫煙')+'　【業務・就業場所の変更の範囲】'+v('変更の範囲');
@@ -210,7 +222,10 @@ updateScore();
 
 function check(){
   const need = [['法人名','法人名'],['事業所名','事業所名'],['事業所番号','事業所番号'],['所在地','所在地'],['市区町村','市区町村'],['担当者名','担当者のお名前'],['担当者電話','担当者の電話'],['担当者メール','担当者のメール'],['求人タイトル','求人タイトル'],['雇用形態','雇用形態'],['サービス種別1','サービス種別'],['仕事内容','仕事内容'],['給与形態','給与の形態'],['給与下限','給与の下限'],['給与上限','給与の上限'],['勤務時間・シフト','勤務時間・シフト'],['休日','休日'],['応募資格','応募資格'],['契約期間','契約期間'],['試用期間','試用期間'],['加入保険','加入する保険'],['受動喫煙','受動喫煙の対策'],['変更の範囲','変更の範囲']];
-  const miss = need.filter(([id])=>!v(id)).map(x=>x[1]);
+  const k = kubun();
+  const skip = k === 'ボランティア' ? ['事業所番号','給与形態','給与下限','給与上限','契約期間','試用期間','加入保険','受動喫煙','変更の範囲','雇用形態','サービス種別1'] : k === '行政・公的機関' ? ['事業所番号'] : [];
+  const miss = need.filter(([id])=>!skip.includes(id) && !v(id)).map(x=>x[1]);
+  if(k === 'ボランティア' && !v('g活動内容')) miss.push('団体の活動内容');
   if(!document.querySelector('input[name="plan"]:checked')) miss.unshift('ご希望のプラン');
   if(!v('連絡先電話') && !v('連絡先メール')) miss.push('応募用の電話かメール');
   if(!$('shifts').querySelector('input:checked')) miss.push('勤務時間帯');
@@ -222,7 +237,8 @@ function check(){
 function bodyText(){
   const d = data(), plan = (document.querySelector('input[name="plan"]:checked')||{}).value||'';
   const lines = ['福祉の樹 求人情報の入力フォームより', '', '■ご希望のプラン：'+plan, '■事業所番号：'+v('事業所番号'), '■ご担当者：'+v('担当者名')+'（電話 '+v('担当者電話')+'／メール '+v('担当者メール')+'）', '■写真：'+v('写真')+'枚（添付）', '■確認：内容は事実で最新／変更時は連絡'+($('chk2').checked?'／写真の同意あり':''), '', '――― 求人の内容 ―――'];
-  H.forEach(k=>{ if(d[k] && k!=='公開') lines.push('【'+k+'】'+d[k]); });
+  H.forEach(x=>{ if(d[x] && x!=='公開') lines.push('【'+x+'】'+d[x]); });
+  if(kubun() === 'ボランティア'){ const g = groupData(); lines.push('', '――― 団体の紹介 ―――'); Object.keys(g).forEach(x=>{ if(g[x]) lines.push('【'+x+'】'+g[x]); }); }
   return lines.join('\n');
 }
 // 送った内容を、シートにも「下書き」で入れる（担当者の名前・連絡先は送らない）
@@ -234,22 +250,37 @@ function sendDraft(extra){
     fetch(GAS, {method:'POST', body:body, mode:'no-cors', keepalive:true}).catch(()=>{});
   }catch(e){}
 }
+function kubun(){ const c = document.querySelector('input[name="plan"]:checked'); const x = c ? c.value : ''; return x === '行政・公的機関' || x === 'ボランティア' ? x : '一般'; }
+function applyKubun(){
+  const k = kubun(), vol = k === 'ボランティア';
+  document.querySelectorAll('.pay-only').forEach(x=>x.hidden = vol);
+  $('kbNote').hidden = k === '一般'; $('volCard').hidden = !vol;
+  const em = $('雇用形態');
+  if(vol){ if(![...em.options].some(o=>o.value==='ボランティア')){ const o = document.createElement('option'); o.value = o.textContent = 'ボランティア'; em.appendChild(o); } em.value = 'ボランティア'; }
+  else if(em.value === 'ボランティア') em.value = '';
+}
+document.querySelectorAll('input[name="plan"]').forEach(r=>r.addEventListener('change', applyKubun));
+function groupData(){
+  return { '団体名':v('事業所名'), '都道府県':'滋賀県', '市区町村':v('市区町村'), '活動場所':v('g活動場所'), '活動内容':v('g活動内容'), '活動日・時間':v('g活動日・時間'),
+    '参加できる人':v('g参加できる人'), '費用':v('g費用'), '連絡先電話':v('連絡先電話'), '連絡先メール':v('連絡先メール'), 'ホームページ・SNS':v('ホームページ・SNS'), '団体の紹介':v('事業所の紹介') };
+}
+function draftExtra(){ return { g: kubun() === 'ボランティア' ? groupData() : null }; }
 function guard(){ const m = check(); if(m.length){ $('err').innerHTML = 'まだ入力されていない項目があります：<br>・'+m.join('<br>・'); $('err').scrollIntoView({block:'center'}); return false; } $('err').textContent=''; return true; }
 $('mailBtn').addEventListener('click', ()=>{
   if(!guard()) return;
-  sendDraft();
-  const subject = '【求人掲載】'+v('事業所名')+'／'+v('求人タイトル');
+  sendDraft(draftExtra());
+  const subject = (kubun() === '行政・公的機関' ? '【求人掲載・行政（無料）】' : kubun() === 'ボランティア' ? '【ボランティア募集（無料）】' : '【求人掲載】')+v('事業所名')+'／'+v('求人タイトル');
   location.href = 'mailto:'+TO+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(bodyText());
   $('done').style.display='block'; $('done').textContent='メールアプリが開いたら、写真を添付して送信してください。開かない場合は「内容をコピー」を押して、メールやLINEに貼り付けて送ってください。';
 });
 $('copyBtn').addEventListener('click', async ()=>{
   if(!guard()) return;
-  sendDraft();
+  sendDraft(draftExtra());
   const t = bodyText();
   try{ await navigator.clipboard.writeText(t); }catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e2){} ta.remove(); }
   $('done').style.display='block'; $('done').innerHTML='内容をコピーしました。メール（'+TO+'）か、福祉の樹の公式LINEに貼り付けて送ってください。';
 });
-window.__kf = { data, check, bodyText, salaryText, sendDraft };
+window.__kf = { data, check, bodyText, salaryText, sendDraft, kubun, groupData };
 })();
 </script>
 </body>

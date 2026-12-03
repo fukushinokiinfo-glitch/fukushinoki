@@ -33,7 +33,8 @@ export function parseDate(s) {
   const m = s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); if (!m) return '';
   return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
 }
-const toNum = s => { const n = parseInt(String(s).replace(/[^0-9]/g, ''), 10); return isNaN(n) ? null : n; };
+const toNum = s => { const n = parseInt(String(s).replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/[^0-9]/g, ''), 10); return isNaN(n) ? null : n; };
+const kindOf = v => /ボランティア/.test(v) ? 'volunteer' : /行政|公的|公務|官公庁/.test(v) ? 'gyosei' : '';
 // サイト（index.html）と同じ作り方の求人番号
 export function jobIdOf(raw) {
   const s = raw.org + '|' + raw.title + '|' + raw.employ;
@@ -63,6 +64,8 @@ export function rowsToJobs(rows) {
       benefits: get(r, '待遇・手当'), selection: get(r, '選考の流れ'), intro: get(r, '事業所の紹介'), tel: get(r, '連絡先電話'), web: get(r, 'ホームページ・SNS'),
       posted: parseDate(get(r, '掲載日')), updated: parseDate(get(r, '更新日')), expires: exp, plan: get(r, 'プラン'), visit: get(r, '見学'), day: get(r, '1日の流れ'), hard: get(r, '大変なところ')
     };
+    raw.kind = kindOf(get(r, '区分'));
+    if (raw.kind === 'volunteer') { if (!raw.salary) raw.salary = '無償（ボランティア）'; if (!raw.employ) raw.employ = 'ボランティア'; }
     if (!raw.title) raw.title = (splitMulti(raw.service)[0] || '求人') + (raw.employ ? '（' + raw.employ + '）' : '');
     raw.success = /成功報酬/.test(raw.plan || '');
     out.push({ raw, id: jobIdOf(raw) });
@@ -75,7 +78,7 @@ const UNIT_MAP = { '時給': 'HOUR', '日給': 'DAY', '月給': 'MONTH', '年俸
 // サイト（index.html）の jobPostingData と同じ中身
 export function jobPostingData(j) {
   const r = j.raw;
-  if (!r.posted || !r.title) return null;
+  if (!r.posted || !r.title || r.kind === 'volunteer') return null;
   const esch = s => esc(s).replace(/\n/g, '<br>');
   const parts = [['仕事内容', r.desc], ['給与', [r.salary, r.salaryDetail].filter(Boolean).join('\n')], ['勤務時間・シフト', r.hours], ['休日', r.holiday],
     ['応募資格', r.require], ['歓迎する資格・経験', r.welcome], ['待遇・手当', r.benefits], ['選考の流れ', r.selection], ['事業所の紹介', r.intro]]
@@ -87,6 +90,7 @@ export function jobPostingData(j) {
     directApply: false, identifier: { '@type': 'PropertyValue', name: r.org, value: j.id }
   };
   if (r.address) d.jobLocation.address.streetAddress = r.address;
+  if (r.kind === 'gyosei') d.hiringOrganization['@type'] = 'GovernmentOrganization';
   if (/^https?:\/\//i.test(r.web)) d.hiringOrganization.sameAs = r.web;
   if (r.expires) d.validThrough = r.expires + 'T23:59';
   if (EMP_MAP[r.employ]) d.employmentType = EMP_MAP[r.employ];
