@@ -78,7 +78,7 @@
     <h2><b>1</b>事業所コード</h2>
     <div class="in">
       <label class="f"><span>福祉の樹からお渡ししたコード<small>例：K7Q2-81TN</small></span>
-        <div class="code-row"><input id="code" autocomplete="off" inputmode="latin" maxlength="9" placeholder="XXXX-XXXX"><button type="button" class="btn" id="codeBtn">確かめる</button></div></label>
+        <div class="code-row"><input id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" placeholder="XXXX-XXXX"><button type="button" class="btn" id="codeBtn">確かめる</button></div></label>
       <div class="msg" id="codeMsg"></div>
       <div id="whoBox" hidden>
         <div class="who"><b id="orgName"></b> さま</div>
@@ -140,8 +140,13 @@ if(!READY && !DEMO){ $('demo').hidden = false; $('demo').textContent = 'この�
 const today = new Date(), maxD = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30);
 $('date').min = ymd(today); $('date').max = ymd(maxD); $('date').value = ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
 $('n').innerHTML = Array.from({length:20}, (_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'人</option>').join('');
-const normCode = v => { const c = String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8); return c.length > 4 ? c.slice(0,4) + '-' + c.slice(4) : c; };
-$('code').addEventListener('input', e=>{ const p = e.target.selectionStart, v = normCode(e.target.value); e.target.value = v; });
+const normCode = v => { const c = String(v||'').replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch=>String.fromCharCode(ch.charCodeAt(0) - 65248)).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8); return c.length > 4 ? c.slice(0,4) + '-' + c.slice(4) : c; };
+let codeComposing = false;
+function fixCode(){ const el = $('code'), v = normCode(el.value); if(el.value !== v){ el.value = v; try{ el.setSelectionRange(v.length, v.length); }catch(e){} } }
+$('code').addEventListener('compositionstart', ()=>{ codeComposing = true; });
+$('code').addEventListener('compositionend', ()=>{ codeComposing = false; setTimeout(fixCode, 0); });
+$('code').addEventListener('input', e=>{ if(codeComposing || e.isComposing) return; fixCode(); });
+$('code').addEventListener('blur', fixCode);
 // アドレスに付いたコード、またはこのスマホで前に使ったコード
 try{ const q = new URLSearchParams(location.search).get('code'); const saved = localStorage.getItem('onecoin_spotcode'); $('code').value = normCode(q || saved || ''); }catch(e){}
 
