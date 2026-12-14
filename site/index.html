@@ -9,6 +9,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png">
 <meta property="og:site_name" content="福祉の樹">
 <title>福祉の樹｜滋賀県の福祉・介護求人検索（大津・草津・守山・野洲・栗東ほか）</title>
+<link rel="canonical" href="https://fukushi-no-ki.com/">
 <meta name="description" content="滋賀県全域の福祉・介護求人を検索できるサイトです。訪問介護、デイサービス、グループホーム、放課後等デイサービスなど、市区町村・路線・雇用形態・資格から求人を絞り込み、事業所へ直接お問い合わせいただけます。">
 <meta property="og:title" content="福祉の樹｜滋賀県の福祉・介護求人検索">
 <meta property="og:description" content="滋賀県全域の福祉・介護の仕事を検索。市区町村・路線・雇用形態・資格で絞り込み、事業所に直接連絡できます。">
@@ -965,7 +966,8 @@ async function loadJobs(){
     await loadGroups();
     openFromUrl();
   }catch(err){
-    resultsEl.innerHTML = '<div class="no-result">求人データを読み込めませんでした。時間をおいて開き直してください。</div>';
+    // エッジ関数が書き込んだ一覧があれば、それを残す（Googleの読み取りでシートが読めない時も中身が消えないように）
+    if(!resultsEl.querySelector('.ssr-list, .ssr-card')) resultsEl.innerHTML = '<div class="no-result">求人データを読み込めませんでした。時間をおいて開き直してください。</div>';
     countEl.textContent = '';
   }
 }
@@ -1368,7 +1370,7 @@ function setJobPosting(data){
   if(!s){ s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'jobPostingData'; document.head.appendChild(s); }
   s.textContent = JSON.stringify(data);
 }
-setCanonical(SITE_URL);
+// 最初の canonical はHTMLに書いてある（エッジ関数が求人・事業所のページ用に書き換える）。ここで上書きしない
 const BASE_DESC = (document.querySelector('meta[name="description"]')||{}).content || '';
 function setDesc(t){ const m = document.querySelector('meta[name="description"]'); if(m) m.setAttribute('content', String(t||BASE_DESC).replace(/\s+/g,' ').slice(0,120)); }
 // 事業所のページ（?org=…）：Googleに「トップとは別のページ」と伝える
