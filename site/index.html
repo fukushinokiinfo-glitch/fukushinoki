@@ -816,6 +816,11 @@ function mount(input, onChange){
       box.appendChild(li);
     });
     box.hidden = false; cur = -1;
+    /* スマホではキーボードが下半分をおおうので、入力欄を画面の上のほうへ寄せて、候補が見えるようにする */
+    if(!input.__ssScrolled){
+      input.__ssScrolled = true;
+      try{ input.style.scrollMarginTop = '130px'; input.scrollIntoView({block:'start', behavior:'instant'}); }catch(e){}
+    }
   }
   function pick(i){
     var label = items[i]; if(label==null) return;
@@ -833,11 +838,13 @@ function mount(input, onChange){
     else if(e.key==='Enter' && cur>=0){ e.preventDefault(); pick(cur); }
     else if(e.key==='Escape'){ hide(); }
   });
-  box.addEventListener('pointerdown', function(e){
+  /* 指を置いた瞬間ではなく、タップして離した時に選ぶ（スクロールしようとして触れても選ばれない） */
+  box.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  box.addEventListener('click', function(e){
     var li = e.target.closest('li'); if(!li) return; e.preventDefault(); pick(+li.dataset.i);
   });
   document.addEventListener('pointerdown', function(e){ if(e.target!==input && !box.contains(e.target)) hide(); });
-  input.addEventListener('blur', function(){ setTimeout(hide, 150); });
+  input.addEventListener('blur', function(){ input.__ssScrolled = false; setTimeout(hide, 250); });
   var st = document.createElement('style');
   st.textContent =
    '#qSug{position:absolute;left:0;right:0;top:100%;z-index:30;margin:2px 0 0;padding:4px 0;list-style:none;background:#fff;color:#2A2620;border:1px solid #CFC8BA;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-height:320px;overflow-y:auto}' +
