@@ -469,7 +469,7 @@
         <div class="field"><label>勤務時間帯</label><select id="shift"><option value="">すべて</option></select></div>
       </div>
       <div class="field"><label>資格で絞り込み</label><select id="qual"><option value="">すべて</option></select></div>
-      <div class="field"><label>キーワード</label><input type="text" id="q" placeholder="事業所名・仕事内容など"></div>
+      <div class="field"><label>キーワード</label><input type="text" id="q" placeholder="職種・事業所名など（例：かんご、ヘルパー、デイ）"></div>
 
       <div class="checks" id="checks">
         <label><input type="checkbox" value="賞与あり">賞与あり</label>
@@ -641,6 +641,218 @@
   <div class="modal" id="modalContent"></div>
 </div>
 
+<!--SS-BEGIN-->
+<script>
+/* キーワード検索：ひらがな・全角半角・言い換えに対応し、入力候補を出す */
+(function(){
+'use strict';
+/* 言い換えの辞書。1行が1グループ。先頭が候補に出る名前。どれを打っても、グループ全部の言葉で探す */
+var GROUPS = [
+ ['介護職',['かいご','介護','介護士','ヘルパー','ケアワーカー','介護スタッフ','介護員','介護職員']],
+ ['介護福祉士',['かいごふくしし','介福','国家資格','介護福祉士資格']],
+ ['初任者研修',['しょにんしゃ','初任者','ヘルパー2級','旧ヘルパー2級','ヘルパー二級','介護職員初任者研修']],
+ ['実務者研修',['じつむしゃ','実務者','ヘルパー1級','旧ヘルパー1級','実務者研修支援']],
+ ['ケアマネジャー',['ケアマネ','けあまね','介護支援専門員','居宅介護支援','ケアプラン']],
+ ['訪問介護',['ほうもん','ほうもんかいご','訪問ヘルパー','訪問','居宅介護','在宅介護','ホームヘルパー']],
+ ['サービス提供責任者',['サ責','させき','サービス責任者','サ責候補','管理者候補']],
+ ['重度訪問介護',['じゅうど','重訪','重度訪問']],
+ ['行動援護',['こうどうえんご','行動援護従業者']],
+ ['同行援護',['どうこう','同行援護従業者','視覚障害','ガイドヘルパー']],
+ ['移動支援',['いどうしえん','ガイドヘルプ','外出支援','ガイドヘルパー','移動介護']],
+ ['デイサービス',['でい','でいさーびす','デイ','通所介護','通所','デイケア','通所リハ']],
+ ['放課後等デイサービス',['ほうでい','放デイ','放課後デイ','児童発達支援','児発','療育','児童デイ','子ども']],
+ ['グループホーム',['ぐるーぷほーむ','GH','ジーエイチ','共同生活援助','認知症対応型共同生活介護','世話人']],
+ ['特別養護老人ホーム',['とくよう','特養','老人ホーム','施設','入所']],
+ ['介護老人保健施設',['ろうけん','老健','リハビリ施設']],
+ ['有料老人ホーム',['ゆうりょう','有料','介護付き有料','住宅型']],
+ ['サービス付き高齢者向け住宅',['さこうじゅう','サ高住','サ高']],
+ ['小規模多機能型居宅介護',['しょうたき','小多機','小規模多機能','看多機','看護小規模']],
+ ['就労継続支援',['しゅうろう','A型','B型','就労支援','就労継続','作業所','就労継続支援A型','就労継続支援B型']],
+ ['生活介護',['せいかつかいご','障害者施設','障害者支援施設','障がい者施設','入所施設']],
+ ['生活支援員',['しえんいん','支援員','世話人','生活支援','サポートスタッフ','障害福祉','障がい福祉','障害者支援']],
+ ['相談支援専門員',['そうだんしえん','相談支援','サービス管理責任者','サビ管','児童発達支援管理責任者','児発管']],
+ ['看護師',['かんご','かんごし','看護','ナース','看護職','准看護師','正看護師','訪問看護']],
+ ['准看護師',['じゅんかんご','じゅんかんごし','准看']],
+ ['理学療法士',['PT','ぴーてぃー','りはびり','リハビリ','リハビリ職','作業療法士','OT','言語聴覚士','ST','機能訓練指導員','機能訓練','柔道整復師','あん摩マッサージ指圧師','あマ指']],
+ ['社会福祉士',['しゃふく','社福','精神保健福祉士','PSW','相談員','生活相談員','支援相談員','ソーシャルワーカー','SW','社会福祉主事']],
+ ['運転',['うんてん','送迎','送迎ドライバー','ドライバー','運転手','送迎スタッフ','福祉車両','運転手さん']],
+ ['調理',['ちょうり','調理員','調理スタッフ','厨房','栄養士','管理栄養士','給食','調理補助','キッチン']],
+ ['保育士',['ほいく','ほいくし','保育','児童指導員','幼稚園教諭','指導員']],
+ ['事務',['じむ','事務員','一般事務','介護事務','医療事務','経理','請求','レセプト','受付']],
+ ['清掃',['せいそう','掃除','リネン','リネン交換','環境整備','清掃スタッフ','ベッドメイク']],
+ ['夜勤',['やきん','夜勤専従','夜間','宿直','夜のみ','夜勤あり','夜勤手当','深夜']],
+ ['日勤のみ',['にっきん','日勤','夜勤なし','夜勤無し','夜勤免除','日中のみ','日中']],
+ ['早朝',['そうちょう','朝','朝のみ','朝のお手伝い','朝の短時間','早朝パート']],
+ ['正社員',['せいしゃいん','正職員','社員','正規','正社員登用']],
+ ['パート',['ぱーと','パートタイム','主婦','主夫','扶養内','短時間','時短','週1日','週2日']],
+ ['アルバイト',['あるばいと','バイト','ばいと','学生','学生歓迎','ダブルワーク','Wワーク','Wワーク可']],
+ ['契約社員',['けいやくしゃいん','契約','契約職員','有期']],
+ ['未経験',['みけいけん','未経験OK','初心者','初めて','経験不問','無資格','無資格OK','資格不問','ブランクOK','ブランク','資格なし']],
+ ['資格取得支援',['しかくしえん','資格支援','資格取得','研修','研修制度','教育制度','資格手当','取得支援','受講料','受講費']],
+ ['シニア',['しにあ','60代','60代以上歓迎','高齢者','年配','定年後','定年','シニア歓迎','ミドル','50代']],
+ ['車通勤',['くるま','車通勤OK','マイカー','マイカー通勤','駐車場','駐車場あり','自転車','バイク通勤']],
+ ['交通費',['こうつうひ','交通費支給','通勤手当','電車代']],
+ ['社会保険',['しゃかいほけん','社保','社保完備','保険','社会保険完備','厚生年金','雇用保険']],
+ ['賞与',['しょうよ','ボーナス','賞与あり','賞与年2回']],
+ ['土日休み',['どにちやすみ','土日祝休み','週休2日','完全週休2日','カレンダー通り','土日','日曜休み']],
+ ['即日',['そくじつ','即日OK','すぐ','すぐに働ける','今すぐ','急募','即日勤務']],
+ ['見学',['けんがく','見学OK','見学できる','職場見学','体験','体験OK','お試し勤務','お試し']],
+ ['強度行動障害',['きょうど','強行','強度行動障害支援者養成研修','行動障害','自閉症','自閉スペクトラム']],
+ ['認知症',['にんちしょう','認知症ケア','認知症ケア専門士','認知症対応','認知症対応型','物忘れ']],
+ ['看取り',['みとり','ターミナル','終末期','ターミナルケア']]
+];
+
+/* ---- 文字をそろえる ---- */
+function kata(s){ return s.replace(/[\u3041-\u3096]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)+0x60); }); }
+function norm(s){
+  s = String(s==null ? '' : s);
+  try{ s = s.normalize('NFKC'); }catch(e){}
+  return kata(s.toLowerCase()).replace(/[\s\u3000・･·]/g, '');
+}
+
+/* ---- 辞書の準備 ---- */
+var GN = GROUPS.map(function(g){
+  var all = [g[0]].concat(g[1]);
+  return { label:g[0], terms:all, n:all.map(norm).filter(function(x,i,a){ return x && a.indexOf(x)===i; }) };
+});
+
+/* 入力した1語に対して、言い換え候補をまとめる */
+function expand(tok){
+  var t = norm(tok), out = [t];
+  if(!t) return out;
+  GN.forEach(function(g){
+    var hit = g.n.some(function(a){ return a===t || (t.length>=2 && a.indexOf(t)===0); });
+    if(hit){ g.n.forEach(function(a){ if(out.indexOf(a)<0) out.push(a); }); }
+  });
+  return out;
+}
+var EXP_CACHE = {};
+function expandC(tok){ return EXP_CACHE[tok] || (EXP_CACHE[tok] = expand(tok)); }
+
+function tokens(q){ return String(q||'').split(/[\s\u3000]+/).filter(Boolean); }
+
+/* 求人1件が、キーワードに合うか（空白で区切った言葉は、すべて入っていること） */
+function hay(r){
+  return norm([r.org,r.corp,r.title,r.job,r.service,r.employ,r.qual,r.tags,r.shift,r.desc,r.intro,r.area,r.city,r.require,r.welcome,r.benefits,r.hours].join(' '));
+}
+function matchQuery(q, r){
+  var ts = tokens(q); if(!ts.length) return true;
+  var H = r.__ssHay || (r.__ssHay = hay(r));
+  return ts.every(function(tk){
+    return expandC(tk).some(function(a){ return a && H.indexOf(a)>=0; });
+  });
+}
+
+/* ---- 入力候補 ---- */
+function vocab(){
+  var out = [], seen = {};
+  function add(label, extra){
+    var n = norm(label); if(!n || seen[n]) return; seen[n]=1;
+    out.push({ label:label, n:[n].concat((extra||[]).map(norm)) });
+  }
+  GN.forEach(function(g){ var o = {label:g.label, n:g.n}; seen[norm(g.label)]=1; out.push(o); });
+  try{ if(typeof SERVICES!=='undefined') SERVICES.forEach(function(s){ add(s); }); }catch(e){}
+  try{ if(typeof EMPLOYS!=='undefined') EMPLOYS.forEach(function(s){ add(s); }); }catch(e){}
+  try{
+    (typeof JOBS!=='undefined' ? JOBS : []).forEach(function(j){
+      var r=j.raw; if(!r) return;
+      if(r.job) add(r.job);
+      if(r.city) add(r.cityOnly||r.city);
+    });
+  }catch(e){}
+  return out;
+}
+var VOC = null, VOC_N = -1;
+function getVoc(){
+  var n = (typeof JOBS!=='undefined') ? JOBS.length : 0;
+  if(!VOC || VOC_N!==n){ VOC = vocab(); VOC_N = n; }
+  return VOC;
+}
+function suggest(typed){
+  var t = norm(typed); if(!t) return [];
+  var scored = [];
+  getVoc().forEach(function(v){
+    var best = 9;
+    v.n.forEach(function(a){
+      if(a===t) best = Math.min(best,0);
+      else if(a.indexOf(t)===0) best = Math.min(best,1);
+      else if(t.length>=2 && a.indexOf(t)>0) best = Math.min(best,2);
+    });
+    if(best<9) scored.push({v:v, s:best});
+  });
+  scored.sort(function(a,b){ return a.s-b.s || a.v.label.length-b.v.label.length; });
+  return scored.slice(0,8).map(function(x){ return x.v.label; });
+}
+function countFor(label){
+  try{
+    var n = 0; JOBS.forEach(function(j){ if(matchQuery(label, j.raw)) n++; });
+    return n;
+  }catch(e){ return null; }
+}
+
+/* ---- 画面 ---- */
+function mount(input, onChange){
+  if(!input || input.__ssMounted) return; input.__ssMounted = true;
+  var box = document.createElement('ul');
+  box.id = 'qSug'; box.setAttribute('role','listbox'); box.hidden = true;
+  input.parentNode.style.position = 'relative';
+  input.parentNode.appendChild(box);
+  input.setAttribute('autocomplete','off');
+  input.setAttribute('aria-autocomplete','list');
+  input.setAttribute('aria-controls','qSug');
+  var items = [], cur = -1;
+  function lastTok(){ var v=input.value; var m=v.match(/[^\s\u3000]*$/); return m?m[0]:''; }
+  function hide(){ box.hidden = true; cur = -1; }
+  function draw(){
+    var typed = lastTok();
+    items = typed ? suggest(typed) : [];
+    if(!items.length){ hide(); return; }
+    box.innerHTML = '';
+    items.forEach(function(label, i){
+      var li = document.createElement('li'); li.setAttribute('role','option'); li.dataset.i = i;
+      var c = countFor(label);
+      var b = document.createElement('b'); b.textContent = label; li.appendChild(b);
+      if(c!=null){ var s = document.createElement('span'); s.textContent = c+'件'; li.appendChild(s); }
+      box.appendChild(li);
+    });
+    box.hidden = false; cur = -1;
+  }
+  function pick(i){
+    var label = items[i]; if(label==null) return;
+    var v = input.value, m = v.match(/[^\s\u3000]*$/);
+    input.value = v.slice(0, v.length - (m?m[0].length:0)) + label;
+    hide(); onChange();
+  }
+  function mark(){ [].forEach.call(box.children, function(li,i){ li.classList.toggle('on', i===cur); li.setAttribute('aria-selected', i===cur?'true':'false'); }); }
+  input.addEventListener('input', draw);
+  input.addEventListener('focus', draw);
+  input.addEventListener('keydown', function(e){
+    if(box.hidden) return;
+    if(e.key==='ArrowDown'){ e.preventDefault(); cur = (cur+1)%items.length; mark(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); cur = (cur-1+items.length)%items.length; mark(); }
+    else if(e.key==='Enter' && cur>=0){ e.preventDefault(); pick(cur); }
+    else if(e.key==='Escape'){ hide(); }
+  });
+  box.addEventListener('pointerdown', function(e){
+    var li = e.target.closest('li'); if(!li) return; e.preventDefault(); pick(+li.dataset.i);
+  });
+  document.addEventListener('pointerdown', function(e){ if(e.target!==input && !box.contains(e.target)) hide(); });
+  input.addEventListener('blur', function(){ setTimeout(hide, 150); });
+  var st = document.createElement('style');
+  st.textContent =
+   '#qSug{position:absolute;left:0;right:0;top:100%;z-index:30;margin:2px 0 0;padding:4px 0;list-style:none;background:#fff;color:#2A2620;border:1px solid #CFC8BA;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-height:320px;overflow-y:auto}' +
+   '#qSug li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;font-size:15px;cursor:pointer;min-height:44px;box-sizing:border-box}' +
+   '#qSug li b{font-weight:600}#qSug li span{font-size:12.5px;color:#6E665A;white-space:nowrap}' +
+   '#qSug li.on,#qSug li:hover{background:#EEF2F7}' +
+   '@media (prefers-color-scheme: dark){#qSug{background:#20232A;color:#E8E4DA;border-color:#333845}#qSug li span{color:#A9A59B}#qSug li.on,#qSug li:hover{background:#2C3140}}';
+  document.head.appendChild(st);
+}
+
+window.SmartSearch = { match:matchQuery, expand:expand, suggest:suggest, mount:mount, norm:norm, groups:GROUPS };
+})();
+
+</script>
+<!--SS-END-->
 <script>
 // ---- 表示用に危険な記号を無害な文字に変換（スプレッドシートの文字をそのまま実行させない） ----
 function esc(s){
@@ -982,7 +1194,7 @@ function matchJob(j, f){
   if(f.shift && !splitMulti(r.shift).includes(f.shift)) return false;
   if(f.qual && !splitMulti(r.qual).includes(f.qual)) return false;
   if(f.tags && f.tags.length && !f.tags.every(t=>splitMulti(r.tags).includes(t))) return false;
-  if(f.q && !(r.org+r.corp+r.title+r.service+r.desc+r.intro+r.area).includes(f.q)) return false;
+  if(f.q && !SmartSearch.match(f.q, r)) return false;
   return true;
 }
 
@@ -2219,6 +2431,7 @@ modalBg.addEventListener('click', (e)=>{ if(e.target===modalBg) closeModal(true)
 
 document.getElementById('searchBtn').addEventListener('click', ()=>{ render(); const c=document.getElementById('count'); if(c) setTimeout(()=>c.scrollIntoView({behavior:'smooth', block:'start'}), 30); });
 [els.q].forEach(el=>el.addEventListener('input', render));
+SmartSearch.mount(els.q, render);
 loadJobs();
 </script>
 
