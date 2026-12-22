@@ -115,18 +115,21 @@
     </section>
 
     <div class="pv"><div class="pv-h">サイトでは、このように出ます</div><div id="pv"></div></div>
+    <label class="agree" style="display:flex;gap:8px;align-items:flex-start;margin:14px 0 4px;font-size:13.5px;line-height:1.7"><input type="checkbox" id="agree" style="margin-top:5px;width:18px;height:18px;flex:none"><span><a href="/terms.html" target="_blank">ご利用にあたって</a>と掲載契約の内容を確かめ、働く人と直接契約を結び、条件を書面などで渡すことに同意します。</span></label>
     <button type="submit" class="btn big" id="send">この内容で出す</button>
     <div class="msg" id="sendMsg"></div>
   </form>
 
   <ul class="notes">
-    <li>申し込みは、働きたい人から事業所へ直接届きます。福祉の樹は求人情報を載せているだけで、間に入りません。</li>
-    <li>当日の時間・お給料・仕事の内容などの働く条件は、働く人に紙やメールなどで伝えてください。資格がいる仕事は、申し込みの時に資格を確かめてください。</li>
+    <li>申し込みは、働きたい人から事業所へ直接届きます。福祉の樹は求人情報を載せているだけで、単発でも雇用や業務委託などの仲介をせず、間に入りません。</li>
+    <li>雇用や業務委託の場合は、事業所と働く人のあいだで、必ず契約を結んでください。当日の時間・お給料・仕事の内容などの条件は、雇う場合は労働条件通知書など、業務委託の場合は契約書などで、働く前に渡してください。お給料の支払い、けがや事故、トラブルへの対応は、すべて事業所の責任で行ってください。</li>
+    <li>雇って働いてもらう実態があるのに、業務委託や請負の名前にすることはできません（偽装請負）。労働関係の法令も守ってください。詳しくは<a href="/terms.html">ご利用にあたって</a>をご覧ください。</li>
+    <li>資格がいる仕事は、申し込みの時に資格を確かめてください。</li>
     <li>人が決まったら、上の「出している単発」から締め切ってください。終わった日の募集は自動で消えます。</li>
     <li>法令や掲載契約に合わない募集は、こちらで消すことがあります。</li>
   </ul>
 </main>
-<footer><a href="/">福祉の樹</a>　<a href="/privacy.html">プライバシーポリシー</a></footer>
+<footer><a href="/">福祉の樹</a>　<a href="/terms.html">ご利用にあたって</a>　<a href="/privacy.html">プライバシーポリシー</a></footer>
 <script>
 'use strict';
 const GAS = 'https://script.google.com/macros/s/AKfycbzW6JkNb7410_pRZZ3pjZBkB2tCdZ3USL1CDPI1FNX13Euxhut1uHVKnIjgBLem-qn0/exec', READY = !!GAS && GAS.indexOf('__') !== 0, DEMO = !READY && !/fukushi-no-ki\.com$/.test(location.hostname);   // 福祉の樹のシートの仕組み（ウェブアプリ）のURL
@@ -210,6 +213,7 @@ $('f').addEventListener('submit', async e=>{
   if(!s || !en || en === s || ($('shift').value !== '夜勤' && en < s)) return say(m, false, '終了の時間は、開始より後にしてください（夜勤は翌朝の時間でかまいません）。');
   if(!pay()) return say(m, false, '給与の金額を入れてください。');
   if(!$('work').value.trim()) return say(m, false, '仕事内容を入れてください。');
+  if(!$('agree').checked) return say(m, false, '「同意します」にチェックを入れてください。');
   $('send').disabled = true;
   try{
     const r = await api({date:d, start:s, end:en, n:$('n').value, pay:pay(), work:$('work').value.trim(), shift:$('shift').value, qual:$('qual').value, bring:$('bring').value.trim(), place:$('place').value.trim(), tel:$('tel').value.trim()});

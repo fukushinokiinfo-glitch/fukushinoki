@@ -147,6 +147,7 @@
       <label class="f" style="display:flex;gap:6px;color:var(--ink)"><input type="checkbox" id="chk1"> 入力した内容は事実で、最新の情報です<b>必須</b></label>
       <label class="f" style="display:flex;gap:6px;color:var(--ink)"><input type="checkbox" id="chk2"> 写真に写る方の同意を得ています（写真を送る場合）</label>
       <label class="f" style="display:flex;gap:6px;color:var(--ink)"><input type="checkbox" id="chk3"> 内容が変わった時や募集を終えた時は、すぐに福祉の樹へ連絡します<b>必須</b></label>
+      <label class="f" style="display:flex;gap:6px;color:var(--ink)"><input type="checkbox" id="chkK"> <span><a href="/terms.html" target="_blank" rel="noopener">ご利用にあたって</a>を読み、掲載にあたって掲載契約書を交わすことに同意します</span><b>必須</b></label>
     </div>
     <div class="err" id="err"></div>
     <div class="done" id="done"></div>
@@ -232,11 +233,12 @@ function check(){
   if(v('給与下限') && v('給与上限') && +v('給与上限') < +v('給与下限')) miss.push('給与の上限（下限より小さくなっています）');
   if(!$('chk1').checked || !$('chk3').checked) miss.push('確認のチェック');
   if(+v('写真')>0 && !$('chk2').checked) miss.push('写真の同意のチェック');
+  if(!$('chkK').checked) miss.push('ご利用にあたってへの同意');
   return miss;
 }
 function bodyText(){
   const d = data(), plan = (document.querySelector('input[name="plan"]:checked')||{}).value||'';
-  const lines = ['福祉の樹 求人情報の入力フォームより', '', '■ご希望のプラン：'+plan, '■事業所番号：'+v('事業所番号'), '■ご担当者：'+v('担当者名')+'（電話 '+v('担当者電話')+'／メール '+v('担当者メール')+'）', '■写真：'+v('写真')+'枚（添付）', '■確認：内容は事実で最新／変更時は連絡'+($('chk2').checked?'／写真の同意あり':''), '', '――― 求人の内容 ―――'];
+  const lines = ['福祉の樹 求人情報の入力フォームより', '', '■ご希望のプラン：'+plan, '■ご利用にあたって：同意する', '■事業所番号：'+v('事業所番号'), '■ご担当者：'+v('担当者名')+'（電話 '+v('担当者電話')+'／メール '+v('担当者メール')+'）', '■写真：'+v('写真')+'枚（添付）', '■確認：内容は事実で最新／変更時は連絡'+($('chk2').checked?'／写真の同意あり':''), '', '――― 求人の内容 ―――'];
   H.forEach(x=>{ if(d[x] && x!=='公開') lines.push('【'+x+'】'+d[x]); });
   if(kubun() === 'ボランティア'){ const g = groupData(); lines.push('', '――― 団体の紹介 ―――'); Object.keys(g).forEach(x=>{ if(g[x]) lines.push('【'+x+'】'+g[x]); }); }
   return lines.join('\n');
