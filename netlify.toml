@@ -4,3 +4,17 @@
   publish = "site"
   command = ""
 
+
+# 画像・アイコンは1日ブラウザにためておく（2回目から速く開くように）
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/*.ico"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

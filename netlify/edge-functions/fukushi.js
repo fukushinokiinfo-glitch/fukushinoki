@@ -116,6 +116,9 @@ const SSR_JS = '<script>(function(){var b=document.getElementById("modalBg");if(
 
 const HTML_HEADERS = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': CACHE };
 
+let LAST_CSV = '';
+// 読み込んだ求人の表を、ページの中にも入れておく（ブラウザがもう一度Googleへ取りに行くのを待たずに、すぐ一覧を出せるように）
+const csvTag = () => LAST_CSV ? '<script>window.__CSV=' + JSON.stringify(LAST_CSV).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + ';</script>\n' : '';
 async function loadJobs() {
   for (const url of [SHEET]) {
     try {
@@ -123,6 +126,7 @@ async function loadJobs() {
       if (!res.ok) continue;
       const text = await res.text();
       if (/^\s*</.test(text) || !/事業所名/.test(text.slice(0, 2000))) continue;
+      LAST_CSV = text;
       return rowsToJobs(parseCSV(text));
     } catch (e) { /* 次を試す */ }
   }
@@ -147,7 +151,7 @@ export default async (request, context) => {
   if (path === '/sitemap.xml') {
     let jobs = []; try { jobs = await loadJobs(); } catch (e) { return; }   // 読めない時は、置いてあるサイトマップのまま
     const t = todayJST();
-    const pages = [['', t], ['guide.html', ''], ['rirekisho.html', ''], ['privacy.html', ''], ...Object.keys(AREAS).map(k => ['area/' + k + '.html', t])];
+    const pages = [['', t], ['guide.html', ''], ['rirekisho.html', ''], ['privacy.html', ''], ['terms.html', ''], ...Object.keys(AREAS).map(k => ['area/' + k + '.html', t])];
     const orgs = [...new Set(jobs.filter(j => !j.raw.success).map(j => j.raw.org).filter(Boolean))];
     const urls = pages.concat(jobs.map(j => ['?job=' + j.id, j.raw.updated || j.raw.posted]), orgs.map(o => ['?org=' + encodeURIComponent(o), '']));
     const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -157,10 +161,11 @@ export default async (request, context) => {
 
   const area = (path.match(/^\/area\/([a-z]+)\.html$/) || [])[1];
   if (path !== '/' && path !== '/index.html' && !area) return;
-  let jobs; try { jobs = await loadJobs(); } catch (e) { return; }   // シートが読めない時は、ふつうのページのまま
-  const res = await context.next();
+  // シートの読み込みと、ページ本体の読み込みを同時に行う（待ち時間を短くするため）
+  const [jobs, res] = await Promise.all([loadJobs().catch(() => null), context.next()]);
+  if (!jobs) return res;   // シートが読めない時は、ふつうのページのまま
   if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
-  let html = await res.text();
+  let html = (await res.text()).replace('</head>', (area ? '' : csvTag()) + '</head>');
 
   if (area) {
     const city = AREAS[area]; if (!city) return new Response(html, { status: res.status, headers: HTML_HEADERS });
